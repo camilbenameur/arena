@@ -244,3 +244,8 @@ The owner approved acting on the axis 10 and 11 findings. Three changes, code on
 - **Carry legs:** they enter at the next scheduled round, every 4 hours.
 - **Deploy order:** watcher paused, merge, retirements, watcher restarted.
 - **Checks:** the new code passed two adversarial reviews and all 33 test files. The site was rebuilt and published: the 1x portfolios are live, the retired ones are dotted, and the carry is labelled as a cash substitute.
+
+**Post-deploy check (14:40 UTC).**
+- **Carry:** the four legs entered at the 14:03 round. Its equity is EUR 997.2: spot leg EUR 499.4, perp collateral EUR 499.1, short gross EUR 499.3. The -0.27% is the entry costs, as expected.
+- **Trend Council 1x:** it opened short BTC and ETH at 1x with stops, deliberated normally at the 12:00 bar, and collects funding.
+- **Watcher:** no warning since the deploy.
