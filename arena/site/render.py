@@ -211,9 +211,8 @@ def nav_leagues(root: str, active: str, perp: dict[str, Any] | None) -> str:
     if not perp:
         return f'<a href="{root}index.html"{cur("index")}>Overview</a><a href="{root}method.html"{cur("method")}>Method</a>'
     return (
-        (f'<a href="{root}councils.html"{cur("councils")}>Councils</a>' if perp.get("councils") else "")
-        + f'<a href="{root}derivatives.html"{cur("derivatives")}>Solo AIs</a>'
-        + f'<a href="{root}spot.html"{cur("spot")}>Spot</a>'
+        f'<a href="{root}index.html"{cur("index")}>League</a>'
+        + f'<a href="{root}archives.html"{cur("archives")}>Archives</a>'
         + f'<a href="{root}method.html"{cur("method")}>Method</a>'
     )
 
@@ -325,6 +324,8 @@ DASHES = [[6, 4], [2, 3], [10, 3, 2, 3], [1, 3]]
 LLM_COLOR = {"llm:claude-haiku-5-5": 0, "llm:claude-sonnet-5-5": 1, "llm:claude-opus-5-5": 2, "llm:claude-fable-5-2": 3}
 N_LLM_COLORS = 4
 BENCHMARK_COLOR = {"benchmark:6040": 0, "benchmark:e0065": 1, "benchmark:random": 2, "benchmark-perp:trend": 0, "benchmark-perp:random": 2, "benchmark-perp:carry": 1}
+# Derivatives benchmarks: one fixed colour each, solid lines (no dotted or dashed curve on a live chart).
+PERP_BENCH_COLOR = {"benchmark-perp:basket-1x": "--bench-ref", "benchmark-perp:trend": "--b-trend", "benchmark-perp:random": "--b-random", "benchmark-perp:carry": "--b-carry"}
 REFERENCES = {"benchmark:basket", "benchmark-perp:basket-1x"}  # the "buy and hold" of each league
 # The Trend Council's "engine alone" benchmark: as long as the council does not brake, the two curves are identical.
 # It is drawn as a wide, translucent ribbon under the council so that both stay visible when they overlap.
@@ -339,7 +340,7 @@ def last_value(values: list[float | None]) -> float | None:
     return next((v for v in reversed(values) if v is not None), None)
 
 
-def _styles(chart: dict[str, Any], focus: str | None) -> list[dict[str, Any]]:
+def _styles(chart: dict[str, Any], focus: str | None, *, dotted_archive: bool = True) -> list[dict[str, Any]]:
     """Style of each curve, single source for the chart (chart.js) and the legend rendered here."""
     out, llm, n_bench = [], 0, 0
     for s in chart["series"]:
@@ -352,6 +353,8 @@ def _styles(chart: dict[str, Any], focus: str | None) -> list[dict[str, Any]]:
             k = LLM_COLOR.get(s["id"].replace("llm-perp:", "llm:"), llm)
             st = {"color": f"--llm{k % N_LLM_COLORS}", "dash": None, "width": 2.5}
             llm += 1
+        elif s["id"] in PERP_BENCH_COLOR:
+            st = {"color": PERP_BENCH_COLOR[s["id"]], "dash": None, "width": 2}
         elif s["id"] in REFERENCES:
             st = {"color": "--bench-ref", "dash": [8, 4], "width": 2}
         elif s["id"] in HALOS:
@@ -364,7 +367,7 @@ def _styles(chart: dict[str, Any], focus: str | None) -> list[dict[str, Any]]:
             st["width"], st["dash"] = 3, None
             if s["kind"] not in ("llm", "council", "robot"):
                 st["color"] = "--accent"
-        if s.get("archive_ts"):  # an archived council: its data is frozen, its curve is finely dotted
+        if s.get("archive_ts") and dotted_archive:  # an archived council: its data is frozen, its curve is finely dotted
             st["dash"], st["archive"] = ARCHIVE_DASH, True
             st["width"] = 2.5 if focused else 2
         st["visible"] = focus is None or focused or s["id"] in REFERENCES
@@ -372,11 +375,12 @@ def _styles(chart: dict[str, Any], focus: str | None) -> list[dict[str, Any]]:
     return out
 
 
-def _legend(chart: dict[str, Any], focus: str | None) -> str:
+def _legend(chart: dict[str, Any], focus: str | None, uid: str = "") -> str:
     """Legend rendered server-side (values of the latest cycle): readable without JavaScript and without layout shift.
     The buttons are disabled until the chart script has taken them over."""
     items = []
-    for i, (s, st) in enumerate(zip(chart["series"], _styles(chart, focus), strict=True)):
+    sfx = f"-{uid}" if uid else ""
+    for i, (s, st) in enumerate(zip(chart["series"], chart.get("styles") or _styles(chart, focus), strict=True)):
         if not st["visible"]:
             continue
         v = last_value(s["values"])
@@ -395,7 +399,7 @@ def _legend(chart: dict[str, Any], focus: str | None) -> str:
         )
     live = (chart.get("kinds") or [""])[-1] == "watch"
     when_txt = f"{'Live' if live else 'Latest cycle'}: {when(chart['x'][-1], year=False)}"
-    return f'<p class="legend-when" id="legend-when">{e(when_txt)}</p><ul class="legend" id="legend" aria-label="Curves shown">{"".join(items)}</ul>'
+    return f'<p class="legend-when" id="legend-when{sfx}">{e(when_txt)}</p><ul class="legend" id="legend{sfx}" aria-label="Curves shown">{"".join(items)}</ul>'
 
 
 def _chart_scripts(root: str, chart: dict[str, Any], focus: str | None, *, last: str | None = None) -> str:
@@ -460,7 +464,7 @@ def pause_note(chart: dict[str, Any]) -> str:
         return ""
     spans = ", ".join(f"{when(a, year=False)} to {when(b, year=False)}" for a, b in ps)
     return (
-        f'<p class="chart-note"><span class="pause-swatch" aria-hidden="true"></span>League paused, {e(spans)}: '
+        f'<p class="chart-note">League paused, {e(spans)}: '
         "the operator's weekly presence check was missed, so no new position could be opened, and the AIs, councils "
         "and random trader were closed out after 9 days. Values kept being recorded, and nothing was replayed "
         "afterwards.</p>"
@@ -1135,7 +1139,7 @@ def model_page(data: dict[str, Any], p: dict[str, Any], baseline_chart: dict[str
     title_h1 = f'<h1>{e(p["name"])}</h1>'
     verdict_html = f'<p class="verdict-head">{verdict}</p>' if verdict else ""
     body = f"""
-<p class="feed"><a href="../{"spot.html" if data.get("perp") else "index.html"}"><span aria-hidden="true">← </span>{"Spot league" if data.get("perp") else "Overview"}</a><span class="feed-sep" aria-hidden="true">/</span><span>{"AI models" if llm else "Benchmarks"}</span></p>
+<p class="feed"><a href="../{"archives.html" if data.get("perp") else "index.html"}"><span aria-hidden="true">← </span>{"Archives" if data.get("perp") else "Overview"}</a></p>
 <header class="head-model">
   {title_h1}{verdict_html}
   {f'<p class="lead">{e(desc)}</p>' if desc else ""}

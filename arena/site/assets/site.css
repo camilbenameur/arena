@@ -22,7 +22,8 @@
   --llm0: #b4471f; --llm1: #1f5fae; --llm2: #6b3fa0; --llm3: #0b6e7a; --council: #c2185b; --council2: #8a6200;
   --hunter: #2e7d32; /* the wick hunter (a robot with no AI) and its 5-minute-cadence control */
   --bench-ref: #4a463f; --bench0: #8a8478; --bench1: #7a7468; --bench2: #969083;
-  --engine: rgba(138, 132, 120, .34); /* the "engine alone" control: a wide ribbon under its council's curve */
+  --b-trend: #3f8f3a; --b-random: #a39a88; --b-carry: #1a97a8;
+  --engine: rgba(201, 150, 0, .42); --engine-solid: #c99600; /* the "engine alone" control: a wide ribbon under its council's curve */
   --mono: "Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sans: "Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: var(--sans);
@@ -42,7 +43,8 @@
     --llm0: #f0895b; --llm1: #7db0f5; --llm2: #bc9af2; --llm3: #5fc6cf; --council: #f58cc6; --council2: #e6c653;
     --hunter: #7bd88f;
     --bench-ref: #d8d3c6; --bench0: #9c968a; --bench1: #8b8579; --bench2: #b0aa9d;
-    --engine: rgba(176, 170, 157, .30);
+    --b-trend: #7fcf78; --b-random: #8d8676; --b-carry: #55c4d3;
+    --engine: rgba(240, 200, 70, .38); --engine-solid: #f0c846;
   }
 }
 
@@ -124,6 +126,7 @@ section { margin: 0; }
 .stroke--text { stroke: var(--text); }
 .stroke--accent { stroke: var(--accent); }
 .stroke--engine { stroke: var(--engine); }
+.stroke--b-trend { stroke: var(--b-trend); } .stroke--b-random { stroke: var(--b-random); } .stroke--b-carry { stroke: var(--b-carry); }
 .legend-button:disabled { cursor: default; }
 .empty-short { padding: 10px 14px; font-size: .92rem; }
 .empty { color: var(--muted); border: 1px dashed var(--border); border-radius: var(--r); padding: 14px 16px; margin: 0; }
@@ -543,3 +546,56 @@ ol.opinions { list-style: none; margin: 0; padding: 0; display: grid; grid-templ
 .status-front .advanced { margin: 6px 0 0; }
 .stat small.sub { white-space: normal; }
 .arrival { margin: 4px 0 0; font-size: .86rem; color: var(--muted); }
+
+/* Official league (home) and archives: one chart, one ranking line per portfolio, the rest on demand */
+.c--b-trend { background-color: var(--b-trend); } .c--b-random { background-color: var(--b-random); } .c--b-carry { background-color: var(--b-carry); } .c--bench-ref { background-color: var(--bench-ref); }
+.c--engine { background-color: var(--engine-solid); }
+.league-head { margin-bottom: 14px; }
+.league-head h1 { font-size: 1.15rem; margin: 0; }
+.league-head .lead-page { margin: 2px 0 0; color: var(--muted); font-size: .98rem; }
+.league-chart .chart-area { min-height: 380px; }
+@media (max-width: 560px) { .league-chart .chart-area { min-height: 340px; } }
+.start-note { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.league-chart .legend-when { margin-top: 8px; }
+.ranking { list-style: none; margin: 22px 0 0; padding: 0; border-top: 2px solid var(--rule); }
+.rk { position: relative; display: grid; grid-template-columns: 1.8rem 10px minmax(0, 1fr) auto auto; align-items: center; gap: 0 12px; padding: 0 4px; min-height: 48px; border-bottom: 1px solid var(--border); }
+.rk:hover { background: var(--sunken); }
+.rk-rank { font: 500 .88rem var(--mono); color: var(--muted); }
+.rk-sw { width: 10px; height: 22px; border-radius: 2px; }
+.rk-name { font-weight: 600; min-width: 0; }
+.rk-name a { color: var(--text); text-decoration: none; }
+.rk-name a::after { content: ""; position: absolute; inset: 0; } /* the whole row is the link */
+.rk-name a:focus-visible { outline: none; }
+.rk:focus-within { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rk-tags { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: 1px; }
+.tag { display: inline-block; font: 500 .68rem/1.5 var(--sans); letter-spacing: .03em; color: var(--muted); border: 1px solid var(--border); border-radius: 3px; padding: 0 5px; white-space: nowrap; }
+.tag-ai { color: var(--text); border-color: var(--text); }
+.rk-val { font: 500 1.1rem var(--mono); text-align: right; white-space: nowrap; }
+.rk-bar { display: none; }
+@media (max-width: 560px) {
+  .rk { grid-template-columns: 1.6rem 8px minmax(0, 1fr) auto; gap: 0 9px; padding: 0 2px; }
+  .rk-name { line-height: 1.25; }
+  .rk-val { font-size: 1rem; }
+}
+.league-links { margin: 14px 0 0; font-size: .92rem; color: var(--muted); }
+details.how { margin: 22px 0 0; }
+details.how > summary, details.more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border: 1px solid var(--border); border-radius: 999px; font-weight: 500; font-size: .92rem; color: var(--text); background: var(--surface); }
+details.how > summary::-webkit-details-marker, details.more > summary::-webkit-details-marker { display: none; }
+details.how > summary::before, details.more > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s var(--ease); }
+details.how[open] > summary::before, details.more[open] > summary::before { transform: rotate(45deg); }
+details.how > summary:hover, details.more > summary:hover { background: var(--sunken); }
+details.how > summary:focus-visible, details.more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.archive-empty { margin: 0 0 4px; font-weight: 500; }
+details.how > :not(summary) { max-width: 70ch; color: var(--muted); font-size: .94rem; }
+details.how dt { color: var(--text); font-weight: 600; margin-top: 10px; }
+details.how dd { margin: 2px 0 0; }
+.archive-group { margin: 40px 0 0; padding-top: 14px; border-top: 2px solid var(--rule); }
+.archive-group h2 { margin: 0; font-size: 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.archive-meta { margin: 4px 0 12px; color: var(--muted); font-size: .92rem; }
+.archive-group .chart-area { min-height: 260px; }
+.archive-group .legend-when { display: none; }
+.archive-group details { margin: 8px 0 0; }
+.archive-group details { margin-top: 12px; }
+.archive-group details > p { margin: 0 0 8px; max-width: 70ch; color: var(--muted); font-size: .94rem; }
+.archive-intro { margin: 2px 0 0; color: var(--muted); }
+.archive-scale { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }

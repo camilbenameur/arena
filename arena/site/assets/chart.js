@@ -6,10 +6,10 @@
      or of the hovered cycle, in place of the uPlot legend. */
 (function () {
   "use strict";
-  var node = document.getElementById("equity-data");
-  var host = document.getElementById("chart");
-  var legendEl = document.getElementById("legend");
-  if (!node || !host || typeof uPlot === "undefined") return;
+  if (typeof uPlot === "undefined") return;
+  /* One instance per <script id="equity-data[-uid]"> block: the chart sits in #chart[-uid], its legend in
+     #legend[-uid] and #legend-when[-uid]. A page with a single chart uses the bare ids. */
+  function init(node, host, legendEl, whenNode) {
   var data;
   try { data = JSON.parse(node.textContent); } catch (err) { return; }
   var plot = null;
@@ -52,10 +52,17 @@
   }
 
   /* Series styles: computed server-side (render._styles), a single source shared with the HTML legend. */
+  /* On the official league chart the AIs carry the eye: rules without AI are drawn thinner and faded. */
+  function fade(c) {
+    var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+    return m ? "rgba(" + parseInt(m[1], 16) + "," + parseInt(m[2], 16) + "," + parseInt(m[3], 16) + ",0.55)" : c;
+  }
   function styles() {
     return data.styles.map(function (st, i) {
+      var ai = data.series[i].kind === "llm" || data.series[i].kind === "council";
+      var calm = data.emphasizeAi && !ai;
       return {
-        stroke: css(st.color), width: st.width, dash: st.dash, visible: st.visible,
+        stroke: calm ? fade(css(st.color)) : css(st.color), width: calm ? Math.min(st.width, 1.25) : st.width, dash: st.dash, visible: st.visible,
         isLlm: data.series[i].kind === "llm" || data.series[i].kind === "council", focused: st.width >= 3 && !st.halo, archive: !!st.archive, halo: !!st.halo
       };
     });
@@ -83,7 +90,6 @@
 
   /* The legend is already in the HTML (values of the latest cycle): we enable its buttons. */
   var valueNodes = [];
-  var whenNode = document.getElementById("legend-when");
   function wireLegend() {
     if (!legendEl) return;
     valueNodes = data.series.map(function () { return null; });
@@ -108,7 +114,7 @@
       var v = valueNodes[i];
       if (!v) return;
       var x = s.values[idx];
-      if (x == null && s.archive_ts) { var k = s.values.length - 1; while (k >= 0 && s.values[k] == null) k--; x = k >= 0 ? s.values[k] : null; }
+      if (x == null) { var k = s.values.length - 1; while (k >= 0 && s.values[k] == null) k--; x = k >= 0 ? s.values[k] : null; }
       v.textContent = delta(x, 2);
       v.classList.toggle("gain", x != null && x >= 100.005);
       v.classList.toggle("loss", x != null && x <= 99.995);
@@ -118,6 +124,7 @@
   /* Labels at the end of each curve (value and short name), instead of a legend to decode.
      Curves that end at the same value share a label; the others are spread out vertically. */
   function endLabels(u) {
+    if (data.endLabels === false) return; /* league charts: the ranking table and the swatches say it */
     var r = uPlot.pxRatio, ctx = u.ctx, gap = 16 * r;
     var groups = [];
     data.series.forEach(function (s, i) {
@@ -178,13 +185,20 @@
     ctx.restore();
   }
 
+  /* Taller on a phone for the league chart (the plot is wider and has no end labels to make room for). */
+  function heightFor(w) {
+    var league = host.closest(".league-chart");
+    if (w < 520) return league ? 340 : 280;
+    return league || host.closest(".front-curve") ? 380 : host.closest(".archive-group") ? 260 : 320;
+  }
+
   function build() {
     if (plot) { plot.destroy(); plot = null; }
     var width = host.clientWidth || 600;
     var compact = width < 520;
     currentCompact = compact;
     var sts = styles();
-    var many = data.x.length > 60;
+    var many = data.x.length > 30;
     var series = [{ label: "Cycle" }];
     var columns = [data.x];
     data.series.forEach(function (s, i) {
@@ -206,10 +220,10 @@
     var font = "12px " + css("--sans");
     var opts = {
       width: width,
-      height: compact ? 280 : (host.closest(".front-curve") ? 380 : 320),
+      height: heightFor(width),
       series: series,
       legend: { show: false },
-      padding: [12, compact ? 112 : 190, 0, 0],
+      padding: [12, data.endLabels === false ? 12 : (compact ? 112 : 190), 0, 0],
       cursor: { drag: { x: false, y: false }, points: { size: 9 } },
       scales: {
         x: { time: false },
@@ -318,7 +332,7 @@
       var w = host.clientWidth;
       if (!plot || !w) return;
       if ((w < 520) !== currentCompact) build();
-      else plot.setSize({ width: w, height: w < 520 ? 280 : (host.closest(".front-curve") ? 380 : 320) });
+      else plot.setSize({ width: w, height: heightFor(w) });
     }, 120);
   }
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(host.parentNode);
@@ -327,4 +341,11 @@
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
     if (mq.addEventListener) mq.addEventListener("change", build);
   }
+  }
+  var nodes = document.querySelectorAll('script[type="application/json"][id^="equity-data"]');
+  Array.prototype.forEach.call(nodes, function (n) {
+    var suf = n.id.slice("equity-data".length);
+    var host = document.getElementById("chart" + suf);
+    if (host) init(n, host, document.getElementById("legend" + suf), document.getElementById("legend-when" + suf));
+  });
 })();

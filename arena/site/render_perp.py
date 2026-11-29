@@ -389,8 +389,13 @@ def _ref_chart(perp: dict[str, Any], focus: str | None) -> dict[str, Any]:
     ch = perp["chart"]
     if focus is None:
         return ch
-    keep = {focus, P.BASKET}
-    return {**ch, "series": [s for s in ch["series"] if s["id"] in keep]}
+    # A portfolio page shows its own curve only, from its own opening: a reference on another scale (the basket,
+    # which lost 13%) would flatten it, and a curve that starts mid-chart reads as broken.
+    own = [s for s in ch["series"] if s["id"] == focus]
+    first = next((i for s in own for i, v in enumerate(s["values"]) if v is not None), 0)
+    xs = ch["x"][first:]
+    pauses = [[max(a, xs[0]), b] for a, b in ch.get("pauses") or [] if len(xs) > 1 and b > xs[0] and a < xs[-1]]  # only those inside the chart
+    return {**ch, "pauses": pauses, "x": xs, "kinds": (ch.get("kinds") or [])[first:], "series": [{**s, "values": s["values"][first:]} for s in own]}
 
 
 def curve_visible(chart: dict[str, Any]) -> bool:
@@ -1248,10 +1253,8 @@ def portfolio_page(data: dict[str, Any], p: dict[str, Any]) -> str:
     else:
         decisions = ""
         operations = f'<section aria-labelledby="title-operations"><h2 id="title-operations">Operations</h2>{_operations(p)}</section>'
-    if councils_league:
-        breadcrumb = '<a href="../councils.html"><span aria-hidden="true">← </span>Councils league</a>'
-    else:
-        breadcrumb = f'<a href="../derivatives.html"><span aria-hidden="true">← </span>Solo AIs league</a><span class="feed-sep" aria-hidden="true">/</span><span>{"AI models" if llm else "Benchmarks"}</span>'
+    back_href, back_name = ("../archives.html", "Archives") if p.get("archive") else ("../index.html", "League")  # the pages of the nav
+    breadcrumb = f'<a href="{back_href}"><span aria-hidden="true">← </span>{back_name}</a>'
     body = f"""
 <p class="feed">{breadcrumb}</p>
 <header class="head-model{" tint-2" if council and p["id"].endswith(":opus") else ""}">

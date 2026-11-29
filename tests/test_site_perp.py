@@ -55,11 +55,12 @@ def text(html: str) -> str:
 
 
 def test_home_of_the_three_leagues_then_a_page_per_league(site):
-    """The home page presents the three leagues; the solo AIs (derivatives) live on derivatives.html."""
+    """The home page is the official league (one chart, one ranking); the older league pages stay reachable."""
     acc = read(site, "index.html")
     for page in ("councils.html", "derivatives.html", "spot.html"):
-        assert f'href="{page}"' in acc and (site / page).exists()
-    assert acc.count('class="league-card"') == 3 and 'class="scores mini"' in acc
+        assert (site / page).exists() and f'href="{page}"' in read(site, "archives.html")
+    assert 'class="league-card"' not in acc and acc.count('<ol class="ranking"') == 1 and 'href="archives.html"' in acc
+    assert acc.count('id="equity-data-league"') == 1 and acc.count("<details") == 1
     idx = read(site, "derivatives.html")
     assert "<title>Solo AIs league" in idx
     assert 'href="spot.html"' in idx
@@ -68,7 +69,7 @@ def test_home_of_the_three_leagues_then_a_page_per_league(site):
         assert (site / "derivatives" / f"{P.slug(pf)}.html").exists()
     # The spot model pages link back to the spot league, no longer to the home page.
     page = next((site / "model").iterdir()).read_text(encoding="utf-8")
-    assert 'href="../spot.html"' in page
+    assert 'href="../archives.html"' in page
 
 
 def test_nothing_private_leaks(site):
@@ -352,10 +353,11 @@ def test_council_league_table_ranking_and_navigation(site):
     assert "stroke--council" in page and "stroke--council2" in page and "c--council2" in page
     ranking = text(re.search(r'<ol class="scores".*?</ol>', page, flags=re.DOTALL).group(0))
     assert P.NAMES[F.COUNCIL] in ranking and P.NAMES[F.OPUS] in ranking and "no AI" in ranking
-    assert re.search(r'<nav class="nav"[^>]*>.*?<a href="councils.html" aria-current="page">Councils</a>', page, flags=re.DOTALL)
+    nav = re.search(r'<nav class="nav"[^>]*>(.*?)</nav>', page, flags=re.DOTALL).group(1)
+    assert re.findall(r">([^<]+)</a>", nav) == ["League", "Archives", "Method"]
     assert 'id="direct-data"' in page and "council-perp-opus" in re.search(r'<script id="direct-data"[^>]*>(.*?)</script>', page).group(1)
     # The other pages of the site offer it too.
-    assert 'href="councils.html"' in read(site, "spot.html") and 'href="councils.html"' in read(site, "method.html")
+    assert 'href="councils.html"' in read(site, "archives.html")
     cj = json.loads(read(site, "data/councils.json"))
     assert cj["venue_mode"] == "paper" and {p["id"] for p in cj["portfolios"]} == {F.COUNCIL, F.OPUS, F.BENCHMARKS[0]}
 
@@ -365,7 +367,7 @@ def test_council_haiku_old_page_and_new_round(site):
     t = text(html_)
     assert P.COUNCIL_BADGE in t and P.COUNCIL_OUTSIDE_RULE in t and P.SUBTITLES[F.COUNCIL] in t
     assert _n("target €2,000") in _n(t)
-    assert "Councils league" in t and "councils.html#m-councils" in html_
+    assert "Archives" in t and "councils.html#m-councils" in html_
     # Two folded rounds: the old one with 8 opinions (7 returned + 1 absent, no Arbitrageur), the recent one with 9 (Arbitrageur).
     assert html_.count('class="deliberation"') == 2
     assert _n("8 opinions · 1 absent") in _n(t) and _n("9 opinions · 1 absent") in _n(t)
@@ -705,7 +707,9 @@ def test_archived_councils_ranking_and_table_marked_after_the_active_ones(site_a
     assert curve["styles"][0]["dash"] == [1, 6] and curve["series"][0]["archive_ts"]
     # the home page card says so too, and no page breaks
     home = text(read(site_archives, "index.html"))
-    assert "archived" in home
+    assert "Haiku Council" not in home and "Opus Council" not in home  # retired: on the archives page only
+    arch = text(read(site_archives, "archives.html"))
+    assert "Haiku and Opus councils" in arch and "Retired" in arch
     assert 'stroke--council"' in page
 
 
@@ -761,3 +765,24 @@ def test_robots_hunter_page_without_any_person_name(site_robots):
     for name in ("owner-first-name", "owner-last-name"):  # the visible text (the publication domain, irrelevant, is not text)
         assert name not in t.lower() and name not in text(read(site_robots, "derivatives.html")).lower()
     assert any("The robots" in text(f.read_text(encoding="utf-8")) for f in site_robots.glob("*.html"))
+
+
+def test_official_league_one_start_one_scale_and_archives_apart(site):
+    """Home: live portfolios only, every curve at 0% on the official start, no dotted curve; archives: own charts."""
+    from arena.site import league
+
+    home = read(site, "index.html")
+    curve = json.loads(html.unescape(re.search(r'<script id="equity-data-league"[^>]*>(.*?)</script>', home).group(1)))
+    assert curve["x"][0] == league.OFFICIAL_START_TS and all(x >= league.OFFICIAL_START_TS for x in curve["x"])
+    for s in curve["series"]:
+        assert s["values"][0] == 100.0 and None not in s["values"], s["id"]  # no curve starts or stops mid-way
+        assert "archive_ts" not in s
+    assert all(not st["dash"] for st in curve["styles"])
+    ranking = re.search(r'<ol class="ranking".*?</ol>', home, flags=re.DOTALL).group(0)
+    assert len(re.findall(r'<li class="rk">', ranking)) == len(curve["series"])
+    assert "AI</span>" in ranking and "no AI" in ranking
+    prose = re.sub(r"<details.*?</details>|<script.*?</script>|<noscript.*?</noscript>|<ol .*?</ol>|<header.*?</header>|<footer.*?</footer>", " ", home, flags=re.DOTALL)
+    assert len(text(prose).split()) <= 60
+    arch = read(site, "archives.html")
+    assert arch.count('class="archive-group"') >= 1 and arch.count('id="equity-data-') == arch.count('class="archive-group"')
+    assert "own scale" in arch and arch.count("Own scale") == 0 and 'href="archives.html"' in home

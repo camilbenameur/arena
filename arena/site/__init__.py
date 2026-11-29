@@ -15,7 +15,7 @@ from typing import Any
 
 from arena.config import Config
 from arena.risk.policy import Policy
-from arena.site import home, render, render_perp
+from arena.site import home, league, render, render_perp
 from arena.site import data as site_data
 from arena.journal import Journal
 from arena.site import pauses as site_pauses
@@ -95,7 +95,8 @@ def build(
 
         perp = data["perp"]
         if perp:
-            _write(tmp / "index.html", home.home_page(data))
+            _write(tmp / "index.html", league.home_page(data))
+            _write(tmp / "archives.html", league.archives_page(data))
             _write(tmp / "derivatives.html", render_perp.index_page(data))
             _write(tmp / "spot.html", render.index_page(data))
             for p in perp["portfolios"]:

@@ -61,4 +61,5 @@ def test_an_archived_ai_only_curve_is_dotted_and_stops_at_withdrawal(site_fable_
     assert 'class="llm archive"' in _table_row(page, "Claude Fable 5.2")
     sheet = text(read(site, "derivatives/llm-perp-claude-fable-5-2.html"))
     assert "Archived AI" in sheet and "its figures are frozen" in sheet and "Pending" not in sheet
-    assert "archived, dotted" in text(read(site, "index.html"))
+    arch = text(read(site, "archives.html"))
+    assert "Claude Fable 5.2" in arch and "Withdrawn" in arch and "Fable" not in text(read(site, "index.html"))
