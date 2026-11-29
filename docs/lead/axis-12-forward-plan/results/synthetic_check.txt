@@ -1,0 +1,146 @@
+
+=== k2_review_dd44  (as of day 100: 2027-03-08 10:20Z)
+   shadow   REVIEW    K2 REVIEW: daily-close drawdown -46.7% <= -40% (owner decision; reached by history-real 17% / zero-edge 24% within 12 m, 42% / 52% within 24 m)
+   council  REVIEW    K2 REVIEW: daily-close drawdown -46.7% <= -40% (owner decision; reached by history-real 17% / zero-edge 24% within 12 m, 42% / 52% within 24 m)
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== k1_review_dd55  (as of day 100: 2027-03-08 10:20Z)
+   shadow   REVIEW    K1 REVIEW: daily-close drawdown -56.1% <= -50% (owner decision: retire, reduce or continue; reached by history-real 7% / zero-edge 9% within 12 m, 21% / 29% within 24 m)
+   council  REVIEW    K1 REVIEW: daily-close drawdown -56.1% <= -50% (owner decision: retire, reduce or continue; reached by history-real 7% / zero-edge 9% within 12 m, 21% / 29% within 24 m)
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== d1_retire_c3  (as of day 183: 2027-05-30 10:20Z)
+   shadow   RETIRE    checkpoint 6 m: D1 RETIRE (live below the 5th percentile of the historical-edge distribution)
+   council  RETIRE    checkpoint 6 m: D1 RETIRE (live below the 5th percentile of the historical-edge distribution)
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== d2_caution_c3  (as of day 183: 2027-05-30 10:20Z)
+   shadow   CAUTION   checkpoint 6 m: D2 CAUTION (below the 25th percentile of the historical-edge distribution)
+   council  CAUTION   checkpoint 6 m: D2 CAUTION (below the 25th percentile of the historical-edge distribution)
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== d3_supported_c3  (as of day 183: 2027-05-30 10:20Z)
+   shadow   CONTINUE  checkpoint 6 m: D3 SUPPORTED (above the 95th percentile of the zero-edge distribution)
+   council  CONTINUE  checkpoint 6 m: D3 SUPPORTED (above the 95th percentile of the zero-edge distribution)
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== d4_reduce  (as of day 730: 2028-11-27 10:20Z)
+   shadow   REDUCE    checkpoint 12 m: D2 CAUTION (below the 25th percentile of the historical-edge distribution); checkpoint 24 m: D2 CAUTION (below the 25th percentile of the historical-edge distribution); D4 REDUCE: CAUTION at both 12 and 24 months 
+   council  REDUCE    checkpoint 12 m: D2 CAUTION (below the 25th percentile of the historical-edge distribution); checkpoint 24 m: D2 CAUTION (below the 25th percentile of the historical-edge distribution); D4 REDUCE: CAUTION at both 12 and 24 months 
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== v1_vol_high  (as of day 60: 2027-01-27 10:20Z)
+   shadow   CONTINUE  V1: live daily sd 3.50% vs historical 2.15% (rho 1.63): return thresholds rescaled
+   council  CONTINUE  V1: live daily sd 3.50% vs historical 2.15% (rho 1.63): return thresholds rescaled
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe
+
+=== v1_vol_low  (as of day 60: 2027-01-27 10:20Z)
+   shadow   CONTINUE  V1: live daily sd 0.70% vs historical 2.15% (rho 0.33): return thresholds rescaled
+   council  CONTINUE  V1: live daily sd 0.70% vs historical 2.15% (rho 0.33): return thresholds rescaled
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe
+
+=== k0_halt_and_retired  (as of day 80: 2027-02-16 10:20Z)
+   shadow   RETIRED   already retired at 2027-01-19 10:19Z (synthetic test): nothing further to decide; K1 REVIEW: daily-close drawdown -64.0% <= -50% (owner decision: retire, reduce or continue; reached by history-real 7% / zero-edge 9% within 12 m, 2
+   council  RETIRED   already retired at 2027-01-18 10:19Z (synthetic test): nothing further to decide; K5: halted by policy at 2027-01-17 10:19Z (drawdown); statistics below are shown, not read (K5); K1 REVIEW: daily-close drawdown -64.0% <= -50% (own
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe
+
+=== k5_missed_rounds  (as of day 20: 2026-12-18 10:20Z)
+   shadow   PLUMBING  K5: 3 consecutive 4-hour rounds missing (3 of 121 due; first 2026-12-01 16:00Z, 2026-12-01 20:00Z, 2026-12-02 00:00Z); statistics below are shown, not read (K5)
+   council  CONTINUE  no rule triggered
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: 
+
+=== k5_funding_missing  (as of day 20: 2026-12-18 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    PLUMBING  K5: 1 funding_missing event(s), first at 2026-12-08 10:19Z (PF_XBTUSD); statistics below are shown, not read (K5)
+   gap      braked decisions 0, row 0.01, gap +0.00: 
+
+=== g0_no_evidence  (as of day 365: 2027-11-28 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 5, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== g1_brakes_hurt  (as of day 365: 2027-11-28 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 12, row 0.01, gap -6.18: G3 ADDS NOTHING (ins / G3 ADDS NOTHING (ins / G1 BRAKES HURT (gap  / G1 BRAKES HURT (gap 
+
+=== g2_brakes_help  (as of day 365: 2027-11-28 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 12, row 0.01, gap +5.15: G3 ADDS NOTHING (ins / G2 BRAKES HELP (gap  / G2 BRAKES HELP (gap  / G2 BRAKES HELP (gap 
+
+=== g3_adds_nothing  (as of day 365: 2027-11-28 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 12, row 0.01, gap +0.51: G3 ADDS NOTHING (ins / G3 ADDS NOTHING (ins / G3 ADDS NOTHING (ins / G3 ADDS NOTHING (ins
+
+=== f1_f2_streak  (as of day 130: 2027-04-07 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    RETIRE    F2 SUSPEND: trailing-30d funding income negative for 93 days (>= 50; history max 39)
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== f1_alert_short  (as of day 55: 2027-01-22 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    CAUTION   F1 ALERT: trailing-30d funding income negative for 16 days
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe
+
+=== f2_90d_leg  (as of day 100: 2027-03-08 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    RETIRE    F2 SUSPEND: 90-day funding income -1.15% of equity <= -1.0%
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== k3_carry_dd  (as of day 40: 2027-01-07 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    REVIEW    K3 REVIEW: daily-close drawdown -4.50% <= -3% (investigate the hedge, flatten if not explained)
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe
+
+=== k4_legs_two_rounds  (as of day 12: 2026-12-10 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    REVIEW    K4 REBALANCE NOW (two consecutive scheduled rounds with a margin ratio < 0.35 or a leg outside 0.8 to 1.25): 2026-12-10 04:00Z: margin 1.00, legs out of band PF_ETHUSD:spot 1.50, PF_XBTUSD:spot 1.50 | 2026-12-10 08:00Z: margin 1.0
+   gap      braked decisions 0, row 0.01, gap +0.00: 
+
+=== k4_margin_two_rounds  (as of day 12: 2026-12-10 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    REVIEW    K4 REBALANCE NOW (two consecutive scheduled rounds with a margin ratio < 0.35 or a leg outside 0.8 to 1.25): 2026-12-10 04:00Z: margin 0.24 | 2026-12-10 08:00Z: margin 0.24
+   gap      braked decisions 0, row 0.01, gap +0.00: 
+
+=== k4_one_round_only  (as of day 12: 2026-12-10 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    CONTINUE  K4 WATCH: round 2026-12-10 08:00Z has a margin ratio < 0.35 or a leg outside the band (one round; K4 needs two in a row)
+   gap      braked decisions 0, row 0.01, gap +0.00: 
+
+=== e2_carry_retire_12m  (as of day 365: 2027-11-28 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    RETIRE    checkpoint 12 m: return -1.00% <= 0 (E2)
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+=== e1_earning_12m  (as of day 365: 2027-11-28 10:20Z)
+   shadow   CONTINUE  no rule triggered
+   council  CONTINUE  no rule triggered
+   carry    CONTINUE  no rule triggered
+   gap      braked decisions 0, row 0.01, gap +0.00: G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe / G0 NO EVIDENCE (fewe
+
+ALL EXPECTED RULES FIRED

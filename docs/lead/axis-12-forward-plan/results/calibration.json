@@ -1,0 +1,14 @@
+{
+ "journal_last_seq": 119191,
+ "n_bars": 72,
+ "n_decisions": 106,
+ "n_decisions_with_brake": 0,
+ "eligible_contract_bars": 354,
+ "braked_contract_bars": 0,
+ "brake_rate_per_eligible_contract_bar": 0.0,
+ "brake_rate_upper95": 0.008426814212612545,
+ "engine_hold_share": 0.8125,
+ "engine_stay_on": 0.9884726224783862,
+ "engine_turn_on": 0.0,
+ "engine_bars_used": 72
+}

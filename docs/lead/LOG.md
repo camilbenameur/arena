@@ -249,3 +249,18 @@ The owner approved acting on the axis 10 and 11 findings. Three changes, code on
 - **Carry:** the four legs entered at the 14:03 round. Its equity is EUR 997.2: spot leg EUR 499.4, perp collateral EUR 499.1, short gross EUR 499.3. The -0.27% is the entry costs, as expected.
 - **Trend Council 1x:** it opened short BTC and ETH at 1x with stops, deliberated normally at the 12:00 bar, and collects funding.
 - **Watcher:** no warning since the deploy.
+
+## 2026-11-29, day 4
+
+**Axis 12: forward-evaluation plan for the live candidates (preregistration frozen).** No new strategy was searched. The axis is a power analysis, a block bootstrap over 2017-2025 for trend at 1x and 2020-2025 for carry, plus mechanical rules applied to the journal by `evaluate.py`.
+- **Trend engine at 1x (council and shadow):** its volatility (about 41% a year) is too high for any live result to prove an edge within 24 months. Even if the historical edge is real, the live run is positive only 63% of the time after 12 months, and a result would have to beat +62% to stand out from zero. Live tracking is therefore about risk, not proof.
+- **Drawdown alarms:** -40% and -50% open a review for the owner rather than retiring anything, because they have a 42% and 21% chance within 24 months even if the edge is real. Only the existing -60% halt is automatic.
+- **Council against shadow:** the council has never braked (0 of 354 held contract-bars). A brake-aware null band applies once brakes exist, and no judgement of the LLM layer is made before 10 decisions with a brake.
+- **Carry:** it is a funding-regime monitor, positive after 3 months in 84% of cases at the 2022-2025 funding level. It is suspended after 50 days of negative trailing-30-day funding income: a 4% false alarm rate at 2.1% funding a year, but 70% at Kraken's current 1.3%, a level it cannot tell apart from zero.
+- **Checkpoints:**
+  - 2026-12-12 and 2026-12-28: plumbing only.
+  - 2027-02-27: risk only.
+  - 2027-05-30: the first decision based on returns.
+  - 2027-11-28: the main decision.
+  - 2028-11-27: final.
+- **Verification:** two adversarial passes. The first found the alarms too tight, the brake null too narrow, brakes detected from free text, the carry threshold calibrated on the wrong series, and some rules not coded. All were fixed and re-verified.
