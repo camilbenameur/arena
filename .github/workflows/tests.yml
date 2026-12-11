@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, "next/pytest-ci"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: pytest
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      # Tests marked `network` call public APIs and are excluded.
+      # Tests marked `real_data` skip themselves when var/research/data is missing.
+      - name: Run tests
+        run: uv run pytest -m "not network"
