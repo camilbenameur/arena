@@ -15,7 +15,7 @@ arena = "arena.cli:main"
 [dependency-groups]
 dev = [
     "pytest>=8",
-    "hypothesis>=6.100",
+    "hypothesis>=6.170.28",
     "ruff>=0.6",
 ]
 research = [
