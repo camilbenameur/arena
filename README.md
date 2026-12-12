@@ -36,6 +36,25 @@ uv run arena status
 
 A real cycle needs network access to public exchange data and either the `claude` CLI or an Anthropic API key (read from a `secrets` directory, never from the repository). `scripts/install-user-units.sh` installs the systemd user units that run the leagues, the dashboard and its publication.
 
+## Operations
+
+The production instance runs on a single Linux host, as systemd **user** units installed by `scripts/install-user-units.sh`. All times are UTC.
+
+| Unit | Schedule | Role |
+|---|---|---|
+| `arena-cycle` | every 4 h, at HH:05 | one spot-league cycle (snapshot, model decisions, risk checks, simulated fills) |
+| `arena-watch` | every 5 min | live stops and possible wake-ups |
+| `arena-perp-collect`, `arena-perp-watcher` | every 5 min | perpetual-futures market data, then the watcher tick |
+| `arena-perp-hunter` | always on | the rule-based Wick Hunter, restarted on failure |
+| `arena-publish` | every 30 min, at HH:25 and HH:55 | build and publish the public dashboard |
+| `arena-site` | always on | private static dashboard, bound to localhost only |
+
+**Who publishes.** Only the host publishes, and only outbound: `ops/publish.py` builds the site from the journal, refuses to continue if the output matches a forbidden pattern (secrets, tokens, local paths, e-mail addresses, owner-specific strings), then force-pushes a single orphan commit to the `gh-pages` branch from a separate clone kept outside the repository. Nothing in the GitHub workflows publishes, and the `main` branch is never touched by the publication, so merging to `main` does not trigger or disturb it. The public history of `gh-pages` keeps only the latest version; the hash-chained journal stays on the host.
+
+**If the host stops.** Trading stops with it: no cycle, stop or benchmark runs, so no event is journaled and no price is observed while it is down. The dashboard stays online but frozen at the last publication. On restart, timers marked `Persistent=true` fire once for the missed slot; the 5-minute watch ticks are not replayed, and stops are evaluated from the next tick on the prices then available. The journal is append-only and hash-chained, so a gap is visible rather than repaired; run `arena verify` after any outage.
+
+Continuous integration (`.github/workflows/tests.yml`) only runs the test suite and lint on pull requests and pushes to `main`; it has no access to the host or its data.
+
 ## Integrity
 
 - **Hash-chained journal**: `var/journal/events.jsonl` (and `var-perp/` for the perpetual-futures league), one line per event `{seq, ts, type, payload, prev_hash, hash}` with `hash = sha256(canonical record)`. No floats allowed; truncated lines are reported, never silently repaired. `arena verify` walks the chain.
