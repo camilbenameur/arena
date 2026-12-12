@@ -1,0 +1,6759 @@
+{
+ "venue_mode": "paper",
+ "generated_ts": 1797099905,
+ "id": "benchmark:random",
+ "slug": "benchmark-random",
+ "name": "Benchmark random",
+ "kind": "benchmark",
+ "description": "Draws 0 to 2 random actions per cycle, with exactly the same risk rules as the models.",
+ "capital_ueur": 1000000000,
+ "base_ueur": 990287548,
+ "equity_ueur": 951901411,
+ "equity_live": true,
+ "base100": 96.1237382942434,
+ "n_cycles": 179,
+ "total_return": -0.03876261705756601,
+ "max_drawdown": 0.03923337224472503,
+ "sharpe": -6.054158403555443,
+ "sharpe_ci": [
+  -12.232688384712814,
+  0.10755546137689506
+ ],
+ "too_early": false,
+ "fees_paid_ueur": 12658410,
+ "realized_pnl_ueur": -48098589,
+ "n_trades": 37,
+ "api_cost_uusd": null,
+ "rank_percentile": 97.0,
+ "start_ts": 1794528000,
+ "late": false,
+ "distinguishable": {
+  "significant": false,
+  "mean_diff": 0.00040800251636344156,
+  "ci_low": -0.0002750999836690155,
+  "ci_high": 0.0011769211507923654
+ },
+ "cash_ueur": 951901411,
+ "halted": false,
+ "frozen_until_ts": 0,
+ "positions": [],
+ "n_decided": null,
+ "skipped": {},
+ "rejects": {
+  "DAILY_TRADES": 34,
+  "TOO_SOON": 1,
+  "SPREAD_ANOMALY": 27,
+  "KILL_SWITCH": 103,
+  "FEE_BUDGET": 40,
+  "ORDER_TOO_SMALL": 1,
+  "NO_QUOTE": 3
+ },
+ "decisions_total": 143,
+ "decisions": [
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1797076800,
+   "ts": 1797076800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "55db3e38f504e87eb8a14fbca77360a756a9d5ec77fabc1800084378a6a1ba7c",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1392,
+     "stop_bp": 703,
+     "expected_move_bp": 534,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1797062400,
+   "ts": 1797062400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "d0bb21b6478449968b4ee7d1ef652155810552968036743f781a42e0aa977ce3",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 868,
+     "stop_bp": 235,
+     "expected_move_bp": 675,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "b2f3db1ffd79c5ea0342e03a84a71b9084807d7d19cae94ede2ce23c7179f53b",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 644,
+     "stop_bp": 942,
+     "expected_move_bp": 609,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1797048000,
+   "ts": 1797048000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "c5a9ef3b7e9997cf5ea37eba5a184a6fd32bfa7e379bf43ea8c8186f8f0e7875",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1763,
+     "stop_bp": 293,
+     "expected_move_bp": 1032,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "0bf9f03feb745ced4f5511448bb6e7a50d78ec8efb1ec7a53450f2a116260ef8",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1242,
+     "stop_bp": 269,
+     "expected_move_bp": 731,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1797033600,
+   "ts": 1797033600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "452f8d57afd4be814a1dd5d7ebac203ea31701057f4dc2f5adb9d792a1f8fa75",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 913,
+     "stop_bp": 231,
+     "expected_move_bp": 1215,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1797019200,
+   "ts": 1797019200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "ceae655b713a93344fa459f166a3a89ad3407bb89264622733f12c9e63cba4dd",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1129,
+     "stop_bp": 208,
+     "expected_move_bp": 1038,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "3116dd968b462a7c340286186276ec9c9074894f388828c6387576f48941710f",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 702,
+     "stop_bp": 628,
+     "expected_move_bp": 520,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796990400,
+   "ts": 1796990400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "1a2d3c358d629a651dd664ad060aeb292ad9eea7c31f4111f07c08f70c257740",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1854,
+     "stop_bp": 580,
+     "expected_move_bp": 841,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "1d536e22838284fd43551f941b62efb4c6c8f0e2959c28e9e46f5bec776486de",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1930,
+     "stop_bp": 797,
+     "expected_move_bp": 1138,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796904000,
+   "ts": 1796904000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "b3aeccc862daea7c0d60f0c5503b2a3ff8c3f28927d6dd5f764362303e3e6c36",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1582,
+     "stop_bp": 691,
+     "expected_move_bp": 932,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796889600,
+   "ts": 1796889600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "bf75610ed32dc491b280e77a8c0f848a44600f00d1f53392fa06b890a42b515a",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 701,
+     "stop_bp": 260,
+     "expected_move_bp": 1122,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796875200,
+   "ts": 1796875200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "1fc0b0c82a298efe69c8af7b8dc3e5ef641f07f15d5868946e3eb2fe020c230f",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1119,
+     "stop_bp": 937,
+     "expected_move_bp": 649,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796860800,
+   "ts": 1796860800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "970cac2eab315d39d55458204be515ecbd9b8c9530c3038ae5d27c9b20682ad4",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1785,
+     "stop_bp": 719,
+     "expected_move_bp": 1469,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796828400,
+   "ts": 1796828400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "725ef6241a6fad2815f3b1c8f429e562d146b1602b86eb476c1b1438fd3873ec",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1555,
+     "stop_bp": 298,
+     "expected_move_bp": 1252,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "NO_QUOTE"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "ETH/EUR",
+    "type": "move",
+    "variation_bp": 340,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796817600,
+   "ts": 1796817600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "26778433bca9d67aeea2a09a1a231bdad1ebdfe10daab9921b78b24b07457382",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1506,
+     "stop_bp": 473,
+     "expected_move_bp": 635,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "a261dfe301e89462d9125c292615de5561d2e2f8e880302f429160eb58ed0629",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1410,
+     "stop_bp": 298,
+     "expected_move_bp": 686,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796803200,
+   "ts": 1796803200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "fdf736abce91d4da903186905bef3d1f7932bc45e9004f83435e7b71b87e614c",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 305,
+     "stop_bp": 522,
+     "expected_move_bp": 534,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "8ea95e2677560d391c366a0cc9c5408607bedae0ce0dd8ec27cffd71c4df557e",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1486,
+     "stop_bp": 930,
+     "expected_move_bp": 722,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796788800,
+   "ts": 1796788800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "7141774b5a57881eaa0c87c1eb96c86696ee028052bd5a67836e2a6991c1b658",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 964,
+     "stop_bp": 846,
+     "expected_move_bp": 1019,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "ca910f45583aeb490e7a6c452fb062afbeee2a46a1f2fdcb548f48986077977b",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1099,
+     "stop_bp": 746,
+     "expected_move_bp": 1056,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796774400,
+   "ts": 1796774400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "1d3e69896247faee0a9c0c2d28fa482bae3b63bd974abe4aa67d28f7dacf1bbc",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1903,
+     "stop_bp": 802,
+     "expected_move_bp": 1358,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "11f72fb893e97541bcab7e64467250efbb5983c4af200fbdcc57fec69a4d5372",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1564,
+     "stop_bp": 816,
+     "expected_move_bp": 1407,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796745600,
+   "ts": 1796745600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "e4b6fa7641c130333de158044eb37517ca3c30b9f2ed79659d4484954d246b87",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1039,
+     "stop_bp": 441,
+     "expected_move_bp": 541,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796716800,
+   "ts": 1796716800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "a23d7fd5760389862d4f939c1a27abdbd75d74c3855de679f637251cabe0748b",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1004,
+     "stop_bp": 812,
+     "expected_move_bp": 1286,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796688000,
+   "ts": 1796688000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "f9d23794a97a94cb08e7a6cc04f5275d6012bbe4c6f91697e7f1df55e42ea3d0",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1649,
+     "stop_bp": 943,
+     "expected_move_bp": 1432,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "32e543f761a5f2de62e53bc8a906b81d571d8eeda8987e52cd4e22622915f97a",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1061,
+     "stop_bp": 501,
+     "expected_move_bp": 1091,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796673600,
+   "ts": 1796673600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "376118c00a4c4b585cc8e1db0ed531f84a80235346f3cc1ed124210315297568",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1631,
+     "stop_bp": 722,
+     "expected_move_bp": 500,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796644800,
+   "ts": 1796644800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "c30fd70b2535c98fead5168ff6694e90d3b0b1b244c4eb58c70596dae3ca1a3f",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1682,
+     "stop_bp": 660,
+     "expected_move_bp": 1222,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "def072bc57d6273557cfcdcd5d4788bd03e9b2f017c10cc282660918fab4f381",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 439,
+     "stop_bp": 817,
+     "expected_move_bp": 514,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796630400,
+   "ts": 1796630400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "c3f4490920591c5fb329a5f9a391eadd1b068ed3a99cb1b36e0ca34d13d00749",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 910,
+     "stop_bp": 981,
+     "expected_move_bp": 742,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "7c00bd0b47cd1507e9e2e08ec9bfa47eeb987bdd1c9a1e6171256d44836bcf6f",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1340,
+     "stop_bp": 305,
+     "expected_move_bp": 552,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796616000,
+   "ts": 1796616000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "686a1c55f37c981f9767abaa21912d3a0f3e8d866627f96d7a1d631dd8dbf129",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1931,
+     "stop_bp": 352,
+     "expected_move_bp": 769,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "a736f8b96691c27f5b1d0c1bf1327172e6d2d8e019ab255da5bfd265a739cafb",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1097,
+     "stop_bp": 749,
+     "expected_move_bp": 719,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796558400,
+   "ts": 1796558400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "ce04acc08d8f085ade98b286ba22f0b0610939225a413823db69ebee2f6f0a7a",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 763,
+     "stop_bp": 843,
+     "expected_move_bp": 1060,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796529600,
+   "ts": 1796529600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "7d20c1f9c4b6a91f94ce207996833a94d83a875e024173590dfc8ae8334c27cf",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1001,
+     "stop_bp": 495,
+     "expected_move_bp": 805,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796515200,
+   "ts": 1796515200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "603a0300b6671aa3fbb06344f32b44231ed5dbaf74c4d736712489d93372e25b",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 363,
+     "stop_bp": 418,
+     "expected_move_bp": 1032,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "4f1ae43f4bf10c24d33032aa921443e6e814fa7b6beb9b3e480798f22eedb91d",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1171,
+     "stop_bp": 698,
+     "expected_move_bp": 726,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796494500,
+   "ts": 1796494500,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "42f1b9272a23a0096e8e6a975f157ec52ecf3440dff64cb0f007ae55043e049f",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 714,
+     "stop_bp": 238,
+     "expected_move_bp": 987,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "ETH/EUR",
+    "type": "move",
+    "variation_bp": 324,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796490600,
+   "ts": 1796490600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "e21ed95308852b0ca51d9389502a264c68ebf79dfd944b7a903ce7d139cc8329",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 126,
+     "stop_bp": 439,
+     "expected_move_bp": 527,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "7b706f5e463c4badf334658e2a99b147d490f090c256ac9cb6c839d86c221af9",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1937,
+     "stop_bp": 297,
+     "expected_move_bp": 1075,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "LINK/EUR",
+    "type": "move",
+    "variation_bp": 340,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796480100,
+   "ts": 1796480100,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "95b26a38e7c290471ea81734d2dcc734b1afcbbc737cd45c9e84b8673925b12a",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 997,
+     "stop_bp": 557,
+     "expected_move_bp": 548,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "189f46ee822d32ee44cfdc834869d621ee2e4ffa4c159e2261c987e77a53c07f",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1251,
+     "stop_bp": 590,
+     "expected_move_bp": 938,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "LTC/EUR",
+    "type": "move",
+    "variation_bp": 359,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796476200,
+   "ts": 1796476200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "227f39e155719b27c3b66fa6f8a6ab634cb7e4082e53ec21bde57cb1fa81dca5",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 676,
+     "stop_bp": 553,
+     "expected_move_bp": 528,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "NO_QUOTE"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "ETH/EUR",
+    "type": "move",
+    "variation_bp": -747,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796457600,
+   "ts": 1796457600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "5a6066cbdd51c73375508cbee442c4f53e7abb19db8f882eee33822d80ad127b",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 702,
+     "stop_bp": 981,
+     "expected_move_bp": 1113,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "7d5e4cd6e1701dd2c1140a9b052a4e241254eda9c15dac9c3622f521cb65d464",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1200,
+     "stop_bp": 239,
+     "expected_move_bp": 1009,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796443200,
+   "ts": 1796443200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "cde91e60158f8a453a5b2b289c2bbb3cfb1efc7424837a57c043df1511e6fd21",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 892,
+     "stop_bp": 241,
+     "expected_move_bp": 1253,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "b2e9fcd111ed43bf0aa4396d49c34939f4a06caf5a059041169b739fc774174f",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 248,
+     "stop_bp": 380,
+     "expected_move_bp": 633,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796424900,
+   "ts": 1796424900,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "b691f20450a939faf39815d7382d3f666278b3bab7162ea44ed783c77a4a4f32",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1551,
+     "stop_bp": 785,
+     "expected_move_bp": 1235,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "18434db78179131abedf2ff2af4c71fe58408061717cb9c358aee579a53e6d3f",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 174,
+     "stop_bp": 220,
+     "expected_move_bp": 1451,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "LTC/EUR",
+    "type": "move",
+    "variation_bp": -926,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796414400,
+   "ts": 1796414400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "7f211fcd4ed83e3b59aaa047b49b72ebf7cb94b0dbe941da38c9e1e305495486",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1156,
+     "stop_bp": 557,
+     "expected_move_bp": 500,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796400000,
+   "ts": 1796400000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "a9276d79f57bdbd95878a597bf20003190b71f220d27077bd2ce411f1e628d60",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1969,
+     "stop_bp": 944,
+     "expected_move_bp": 580,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796385600,
+   "ts": 1796385600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "4daee038956b64fc46d4a64045649e415b0afb88523e3ff4074cd182111fbfcd",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1221,
+     "stop_bp": 338,
+     "expected_move_bp": 921,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796356800,
+   "ts": 1796356800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "d9d1f85d55637ec6f59d0a536e3af1d42132f125ad443f45dad3a64418b1597f",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1847,
+     "stop_bp": 895,
+     "expected_move_bp": 690,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "fdd12b2a1318e18bc25ee6cdbfd065076f8bfd596d3187da5ee0354a8b2aea6b",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 363,
+     "stop_bp": 532,
+     "expected_move_bp": 1122,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796328000,
+   "ts": 1796328000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "07537b1eb93f7b2d95587dd4e651a7fac09c9a452ecf541ae16e1c0a9c9a62d9",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 976,
+     "stop_bp": 694,
+     "expected_move_bp": 1197,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796322000,
+   "ts": 1796322000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "03e316f4ec521823983b03fbe5d6f2aa52378878cc5ec2d5e1fdf210fe136b5c",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 597,
+     "stop_bp": 921,
+     "expected_move_bp": 1213,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "9d6584da720999b9d41e98d17312fa8724601d8297679e352d64933ecb83ffc8",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 625,
+     "stop_bp": 231,
+     "expected_move_bp": 1158,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "BTC/EUR",
+    "type": "move",
+    "variation_bp": -387,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796313600,
+   "ts": 1796313600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "40d0e4654394c63107e41da38fbcc2d9de15c714d35307012347cc9ee0cadd7a",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 370,
+     "stop_bp": 417,
+     "expected_move_bp": 871,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796299200,
+   "ts": 1796299200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "9d464dc55caa91394e39d9d46ebb54261b2d545f03391c4512e3f23bebcce4c7",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1339,
+     "stop_bp": 578,
+     "expected_move_bp": 754,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [
+    {
+     "ts": 1796299200,
+     "order_id": "stop:benchmark:random:LTC/EUR:1796284800",
+     "symbol": "LTC/EUR",
+     "side": "sell",
+     "qty": 42276635,
+     "price_ueur": 36090000,
+     "fee_ueur": 76289,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796291100,
+   "ts": 1796291100,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "4bba2ac0bd84b75ada541b9086f1792fd929a4c3b321fd996f6118c8059850b4",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1539,
+     "stop_bp": 943,
+     "expected_move_bp": 522,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "NO_QUOTE"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "BTC/EUR",
+    "type": "move",
+    "variation_bp": -389,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796284800,
+   "ts": 1796284800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "ec4280e75e74238cc1fb1e1095ca9283c98ed245b1b3aa18e653d1a1d93abc76",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1594,
+     "stop_bp": 857,
+     "expected_move_bp": 585,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796277300,
+   "ts": 1796277300,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1796277300,
+     "order_id": "stop:benchmark:random:XRP/EUR:watch:1796277300",
+     "symbol": "XRP/EUR",
+     "side": "sell",
+     "qty": 8405958016,
+     "price_ueur": 832850,
+     "fee_ueur": 350046,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796256000,
+   "ts": 1796256000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "32b6bdb2895c969e935d03175abcd48f2bf482045404205c333542cbc15978a6",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1275,
+     "stop_bp": 674,
+     "expected_move_bp": 781,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "2d134a3327dd6f407ef5c4136c9cd5918d6ee981ba8cd5658ba292b281686d00",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 889,
+     "stop_bp": 711,
+     "expected_move_bp": 761,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796253900,
+   "ts": 1796253900,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1796253900,
+     "order_id": "stop:benchmark:random:SOL/EUR:watch:1796253900",
+     "symbol": "SOL/EUR",
+     "side": "sell",
+     "qty": 25942928,
+     "price_ueur": 65180000,
+     "fee_ueur": 84549,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796241600,
+   "ts": 1796241600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "100aae492f1647082b8b0a93f1153a89697d01000f0657de2a0f86cb27f127a5",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 315,
+     "stop_bp": 315,
+     "expected_move_bp": 778,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "003234d93b4bb6d1a4a102ffa29361e309c60faabcfb3fcfaa37307b968993a8",
+     "symbol": "LTC/EUR",
+     "side": "sell",
+     "size_bp": 2818,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 16588074,
+     "fills": [
+      {
+       "ts": 1796241600,
+       "order_id": "003234d93b4bb6d1a4a102ffa29361e309c60faabcfb3fcfaa37307b968993a8",
+       "symbol": "LTC/EUR",
+       "side": "sell",
+       "qty": 16588074,
+       "price_ueur": 38880000,
+       "fee_ueur": 32248,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "ts": 1796241600,
+     "order_id": "exit:benchmark:random:LINK/EUR:1795636800:max_holding",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "qty": 58467620,
+     "price_ueur": 8296340,
+     "fee_ueur": 24254,
+     "reason": "max_holding"
+    }
+   ],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796198400,
+   "ts": 1796198400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "20b41d964007f6e36752697787801a63f1e48dd8193b24d7b69eb25e909354fa",
+     "symbol": "LTC/EUR",
+     "side": "sell",
+     "size_bp": 3282,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 28757662,
+     "fills": [
+      {
+       "ts": 1796198400,
+       "order_id": "20b41d964007f6e36752697787801a63f1e48dd8193b24d7b69eb25e909354fa",
+       "symbol": "LTC/EUR",
+       "side": "sell",
+       "qty": 28757662,
+       "price_ueur": 39260000,
+       "fee_ueur": 56452,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796184000,
+   "ts": 1796184000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "533026c25c9a3cb291dadb3ac9879146be0ff5d466dbdfbecf2b3e202d7d1973",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 182,
+     "stop_bp": 220,
+     "expected_move_bp": 1499,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 25942928,
+     "fills": [
+      {
+       "ts": 1796184000,
+       "order_id": "533026c25c9a3cb291dadb3ac9879146be0ff5d466dbdfbecf2b3e202d7d1973",
+       "symbol": "SOL/EUR",
+       "side": "buy",
+       "qty": 25942928,
+       "price_ueur": 66880000,
+       "fee_ueur": 86754,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796169600,
+   "ts": 1796169600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "19e7ba94fa62836c95ddbce8176d73f50afebe51aac2919891aeddc97f62dabd",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "size_bp": 6350,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "ORDER_TOO_SMALL"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "579830f62b3aca20adfb2a566e51d17e3fc8797f98628d1af8d46e3395d748f6",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 363,
+     "stop_bp": 854,
+     "expected_move_bp": 1039,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 87622371,
+     "fills": [
+      {
+       "ts": 1796169600,
+       "order_id": "579830f62b3aca20adfb2a566e51d17e3fc8797f98628d1af8d46e3395d748f6",
+       "symbol": "LTC/EUR",
+       "side": "buy",
+       "qty": 87622371,
+       "price_ueur": 39490000,
+       "fee_ueur": 173011,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796126400,
+   "ts": 1796126400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "67c36137488a3eb73c71b196f29163094008d60666c8f0c9a0f84501127eb5d7",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1992,
+     "stop_bp": 775,
+     "expected_move_bp": 881,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796112000,
+   "ts": 1796112000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "d4bbee22ec8b82ed6a7b4496019105ec21c77b01d5026ef2391923cbc212e6fb",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1169,
+     "stop_bp": 484,
+     "expected_move_bp": 881,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796097600,
+   "ts": 1796097600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "237bacfe4ca937fb6790ff34898b895d9769c6fbe2811d9e82ab39782f5632fe",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 903,
+     "stop_bp": 454,
+     "expected_move_bp": 997,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796083200,
+   "ts": 1796083200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "73b6be3c93a59afcee54d32c307f94c3823326fd0e0e7bb4abb68e8be4186349",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 761,
+     "stop_bp": 347,
+     "expected_move_bp": 1211,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 8405958016,
+     "fills": [
+      {
+       "ts": 1796083200,
+       "order_id": "73b6be3c93a59afcee54d32c307f94c3823326fd0e0e7bb4abb68e8be4186349",
+       "symbol": "XRP/EUR",
+       "side": "buy",
+       "qty": 8405958016,
+       "price_ueur": 862790,
+       "fee_ueur": 362629,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796068800,
+   "ts": 1796068800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "856359862da8e9856dcf73ce760477556da9326eb89bdd06668e99d74252cbe3",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1514,
+     "stop_bp": 330,
+     "expected_move_bp": 1124,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "46e6a2d657eea81b5962fe5bcdda396ea4360c0d815e4c32bb1a67e5ccae4c84",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1558,
+     "stop_bp": 698,
+     "expected_move_bp": 1409,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796054400,
+   "ts": 1796054400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "273fa7a69ba7fd812d73edba9ccba02aa8223546b1eeb4a6192c2768449eb50c",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1675,
+     "stop_bp": 390,
+     "expected_move_bp": 613,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "63abbe87fa90e4dd94c182f4fabce2c34f2be03cceebaa718317ef1995e8819d",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "size_bp": 9052,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 558279423,
+     "fills": [
+      {
+       "ts": 1796054400,
+       "order_id": "63abbe87fa90e4dd94c182f4fabce2c34f2be03cceebaa718317ef1995e8819d",
+       "symbol": "LINK/EUR",
+       "side": "sell",
+       "qty": 558279423,
+       "price_ueur": 8268040,
+       "fee_ueur": 230794,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796040000,
+   "ts": 1796040000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "9cff525852d1b0d37cd398875c2d1b3dca6e10d90aea4283d17868217901b528",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1532,
+     "stop_bp": 303,
+     "expected_move_bp": 658,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "cf33d9860c3e68b79113d481f7cc187e95c324837cdabde0bb56774ffbfadf62",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 446,
+     "stop_bp": 716,
+     "expected_move_bp": 763,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1796025600,
+   "ts": 1796025600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "fb397b07f4864913367efe48916f56186b7be8171ec4b3698eecbd50c69df8ff",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 912,
+     "stop_bp": 984,
+     "expected_move_bp": 625,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "c70eeda7e55d6698dc763af81bdf56ecf133a38242369752ca621ffd65dd6aa1",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1681,
+     "stop_bp": 285,
+     "expected_move_bp": 617,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795996800,
+   "ts": 1795996800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "456fe4220b1a20ea92d2dc30cc1f5ace5f110ca152549d859f3940f76c3a4a04",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1265,
+     "stop_bp": 770,
+     "expected_move_bp": 1114,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "b7c1c580be295b3588e2276820bdfcc5ffdbd9de9991016653483995eb4427aa",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 860,
+     "stop_bp": 922,
+     "expected_move_bp": 981,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795982400,
+   "ts": 1795982400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "923c5328855c97eb54953d5d0491da4aa9eb28304d4e3c7cd2d6d34867f0e68a",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 964,
+     "stop_bp": 937,
+     "expected_move_bp": 650,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "5b1a705b98713ecab730d9b94f6b8794d31d0d340815343f1d5070b3d2730bdd",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 153,
+     "stop_bp": 560,
+     "expected_move_bp": 1396,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795968000,
+   "ts": 1795968000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "ae0b16e5be6cbf706d3c753f5cad0bde71b9aab0e2348460ecdf42f2df3c17f6",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 219,
+     "stop_bp": 710,
+     "expected_move_bp": 979,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "50538611bcb48680ab646bc47c9f332ee0750cea98d12a71a66e0c2c036d9e05",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 491,
+     "stop_bp": 898,
+     "expected_move_bp": 576,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795939200,
+   "ts": 1795939200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "36fc587c8170de771a1f4beb8dd3249e2ff66d6abb0ed1dcef50a2e832420f69",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 246,
+     "stop_bp": 403,
+     "expected_move_bp": 1223,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "349722e6a2366f57835e569cca6b17cb0957405c68967d9efefb78b1e72a9389",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1550,
+     "stop_bp": 606,
+     "expected_move_bp": 1048,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795910400,
+   "ts": 1795910400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "ae64cddab9255f81d047a5d0a7ae44875a6d602754997bf11e635d8154fc4bf2",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1535,
+     "stop_bp": 795,
+     "expected_move_bp": 964,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "da6cffba3f3f6d1d015b58beee3a650a2b20c5cd7330809ff5d6a529da343653",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1388,
+     "stop_bp": 401,
+     "expected_move_bp": 1318,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795896000,
+   "ts": 1795896000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "081442fbfa99ede7aa00fda170be011d8e4c0462df544ea36db3e2851d65f55a",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 866,
+     "stop_bp": 668,
+     "expected_move_bp": 591,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "356a4b157bf23298aef14deb6cd8011b6e0b3926e7299062db6c9f1415dea490",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1911,
+     "stop_bp": 471,
+     "expected_move_bp": 555,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795881600,
+   "ts": 1795881600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "0b6169be12af6f48d5e13fab23165c734e4e0af41b73d21b37948c6f4e909a1c",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1725,
+     "stop_bp": 935,
+     "expected_move_bp": 619,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "7259a5ce7d4945ddfc9f0700bd1156a6d1c4621f5fe7f2803ef8b68609266fc5",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 933,
+     "stop_bp": 491,
+     "expected_move_bp": 1314,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795852800,
+   "ts": 1795852800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "d97970221d2b1c6213392d746adec407fde870d964c8c5779b3f38d3bd02f7e4",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 918,
+     "stop_bp": 212,
+     "expected_move_bp": 1078,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "8060519c213da8e2f8c98ec514aa0c8d276cf32f0d530458285b7b9d999af389",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 694,
+     "stop_bp": 550,
+     "expected_move_bp": 624,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795838400,
+   "ts": 1795838400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "6857594edcee065f7877c25f8ffba30283ef5ecde85e8753941a69134b411c9d",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 849,
+     "stop_bp": 662,
+     "expected_move_bp": 1336,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "43968b76efae90fa57cf277c04425f685b8fde37e3060c5d8a40a4fbe9b1fdf0",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 333,
+     "stop_bp": 705,
+     "expected_move_bp": 1355,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795824000,
+   "ts": 1795824000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "63eefe36c3cffbbe8d5c01aed3cac8245d2dd7928477eb290dcabb560686cfea",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1430,
+     "stop_bp": 602,
+     "expected_move_bp": 704,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795809600,
+   "ts": 1795809600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "ddc76e69e6dd82ccdece8b0af2201444f2e75774d482460bd173a35993860cb4",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1921,
+     "stop_bp": 768,
+     "expected_move_bp": 1429,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795795200,
+   "ts": 1795795200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "639b2357768030cd9c8137762927c92fc1e70d502806a780170e54b599fba926",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1558,
+     "stop_bp": 742,
+     "expected_move_bp": 706,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "ae6efd2b62e1c86960bfa3457f3499dc3472bba35c1f9105a82aa9d2c73bf29c",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1956,
+     "stop_bp": 476,
+     "expected_move_bp": 1137,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795791300,
+   "ts": 1795791300,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "d9513b949b9dcaa60ec611e4f6d88c73175de200beb38153a3527b0e8149a0d6",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1482,
+     "stop_bp": 826,
+     "expected_move_bp": 796,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "ETH/EUR",
+    "type": "move",
+    "variation_bp": -389,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795766400,
+   "ts": 1795766400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "84b09c8abdc9f2e81c9fd967b5361558ca5379157f63e43fcaa02c10e3ec32ed",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "size_bp": 6912,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 1380490789,
+     "fills": [
+      {
+       "ts": 1795766400,
+       "order_id": "84b09c8abdc9f2e81c9fd967b5361558ca5379157f63e43fcaa02c10e3ec32ed",
+       "symbol": "LINK/EUR",
+       "side": "sell",
+       "qty": 1380490789,
+       "price_ueur": 8752220,
+       "fee_ueur": 604118,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795752000,
+   "ts": 1795752000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "1ac6119408b16d682c2f8c3beda74dc8b7a4e8551401068841639f7a261eb1e2",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 579,
+     "stop_bp": 266,
+     "expected_move_bp": 699,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "05121c1a735f4a32be24da73ab0c7e35fcce31aa0287ed4efa88490f04eca609",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 263,
+     "stop_bp": 292,
+     "expected_move_bp": 780,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795737600,
+   "ts": 1795737600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "de66f53158980f9a0ff284f080a3c4fa4864e0e52cbace80accec3ce46259583",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 899,
+     "stop_bp": 727,
+     "expected_move_bp": 1252,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795708800,
+   "ts": 1795708800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "792a108fe96ab2beb509dfe83eba86ec9482117b0a79b421e1299e32b4a49552",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1527,
+     "stop_bp": 529,
+     "expected_move_bp": 945,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "1ec0b4c6f0ccc4430c6f768f2b58998a9b3330b9d66245d2b0baabbd8738119f",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1213,
+     "stop_bp": 624,
+     "expected_move_bp": 1076,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795694400,
+   "ts": 1795694400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "a2946d2f22ba02ec6aff94ee0f47c0693f291408ee4644fe2791e92b54fd609a",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1860,
+     "stop_bp": 684,
+     "expected_move_bp": 811,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "32e133f2d76be5b9a0d50b75bac649adecc70f363519e4b37a6fc5d412dd0cca",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 494,
+     "stop_bp": 752,
+     "expected_move_bp": 781,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795680000,
+   "ts": 1795680000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "3ac99e9d18649b7b997eb6211675205b282428392e34a0cb76c13736446f8b41",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1725,
+     "stop_bp": 984,
+     "expected_move_bp": 1262,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "bf5aa0644cc87bb4a43de0aa44e392b5ac8bed63bdc8153f90322a55365315ba",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 630,
+     "stop_bp": 410,
+     "expected_move_bp": 1403,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795665600,
+   "ts": 1795665600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "5d30b181daca8ddb41cb8d9d9f7ea36f292518c631635d8360bef1677cb345d5",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 235,
+     "stop_bp": 919,
+     "expected_move_bp": 780,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "FEE_BUDGET",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795636800,
+   "ts": 1795636800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "eaa6a2f83606deedd46eae5a5889f44bdbf9a37cd925d03f1531dfdc7de9b634",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1740,
+     "stop_bp": 853,
+     "expected_move_bp": 645,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 1997237832,
+     "fills": [
+      {
+       "ts": 1795636800,
+       "order_id": "eaa6a2f83606deedd46eae5a5889f44bdbf9a37cd925d03f1531dfdc7de9b634",
+       "symbol": "LINK/EUR",
+       "side": "buy",
+       "qty": 1997237832,
+       "price_ueur": 8256370,
+       "fee_ueur": 824497,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795608000,
+   "ts": 1795608000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "7120755c1b8cdd01aad9df49cfefdd3f6882b2c15ebc59d48f3d32b1e298f845",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 193,
+     "stop_bp": 359,
+     "expected_move_bp": 894,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795579200,
+   "ts": 1795579200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "6157fb7dd5bbff5abb8d0e6e4b37dd27a374215180bdc8eb0d63b6784fe21264",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1916,
+     "stop_bp": 578,
+     "expected_move_bp": 811,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795550400,
+   "ts": 1795550400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "4d7cac8067acb8cfb4788869f3ccb7d0b7e7bc5bf0d58ca0a58de278fc8f6872",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 202,
+     "stop_bp": 564,
+     "expected_move_bp": 1445,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795521600,
+   "ts": 1795521600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "a545a3cda68c4d4f1a48780109c8a7194034c2690d7a1e243da9eb8df735fe75",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 656,
+     "stop_bp": 490,
+     "expected_move_bp": 1134,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795507200,
+   "ts": 1795507200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "6045719d1b623b03a40fa72d12dad6f24988a355d1bd13118e7df8873adef265",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 882,
+     "stop_bp": 301,
+     "expected_move_bp": 741,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "d05f6774e4ef0eb32c1ee3f8d2c2750fd5a79295b0eefff6b116a3400ea6aba0",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 828,
+     "stop_bp": 351,
+     "expected_move_bp": 1171,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795492800,
+   "ts": 1795492800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "f8d90dcb9cc7fa4f8bbade924be144c364e603408ba4cb195ff965ece8c9c359",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 221,
+     "stop_bp": 971,
+     "expected_move_bp": 811,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "60482fbcfff34ed50654a545c0f787073257747c9384d3bccc63e79f369c025f",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 515,
+     "stop_bp": 602,
+     "expected_move_bp": 1285,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795478400,
+   "ts": 1795478400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "ab0cbecefba37eda62c58d7b8d9413c48637f27f0c0a6d3e62c71bd384ebf8d4",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1576,
+     "stop_bp": 764,
+     "expected_move_bp": 1060,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "c04259b5895ba03a68dcec24eb4bb2841343d343b5ba7afe352aa44f7c74d09b",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1423,
+     "stop_bp": 838,
+     "expected_move_bp": 559,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795449600,
+   "ts": 1795449600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "f7caef3adc31aa3aac029bca2d00936e7930dfeceeb014b2e3e0c99e81961457",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1293,
+     "stop_bp": 691,
+     "expected_move_bp": 1222,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "120d2c0e6cf5a9698a46ff0617de063c2d438b28c7f05aadfcc7fc3da19c995e",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1979,
+     "stop_bp": 943,
+     "expected_move_bp": 633,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795442700,
+   "ts": 1795442700,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "92ea5bd2b02d68863d0c01e8ac2405fe725aa434900dd1fe264718c82eed57e3",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 612,
+     "stop_bp": 718,
+     "expected_move_bp": 1221,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "9caf4c88c8069bb2aae624aea4ad87cfc70ece7c968ed47d48c4a01e78a173bc",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1813,
+     "stop_bp": 754,
+     "expected_move_bp": 1379,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "SOL/EUR",
+    "type": "move",
+    "variation_bp": 546,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795420800,
+   "ts": 1795420800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "056bd3fe2d5b0f683baef2c77204352fe514350cf5b455ffefa9c19634692b74",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1130,
+     "stop_bp": 993,
+     "expected_move_bp": 1262,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795406400,
+   "ts": 1795406400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "e318635fca82a5b3f487700353ad6e79a1131d57506e7c3d45ae9c2df2f4ab95",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 961,
+     "stop_bp": 412,
+     "expected_move_bp": 855,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "9961ac60a292d13df36416f376bcdd315759d8e383fd6e9fb37204ced138353e",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 617,
+     "stop_bp": 329,
+     "expected_move_bp": 698,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795363200,
+   "ts": 1795363200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "fa5c0b5133592e4686f9b50f605f85501799ff3142e35c626327fe72a74a4787",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 221,
+     "stop_bp": 264,
+     "expected_move_bp": 1084,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "48f0fe78b9b1f2f72b1144aabdf43d97ed548598613c2bc5553d61a59b8df5e1",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 250,
+     "stop_bp": 525,
+     "expected_move_bp": 1419,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795334400,
+   "ts": 1795334400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "921ac82f0a83a8e78cfed03078cb5015398e4e5184fba02451ae6fb3d496f070",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1758,
+     "stop_bp": 601,
+     "expected_move_bp": 648,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "33f7c69d23d81530dd7d2f1f18e40d5737e39305ae06e7e9f9a358be0b6bdf74",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 319,
+     "stop_bp": 310,
+     "expected_move_bp": 842,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795305600,
+   "ts": 1795305600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "bf118fa6e47044491dca2535ee574dba9f500f5d6074b3e795094783406dbfc2",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 777,
+     "stop_bp": 271,
+     "expected_move_bp": 1319,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795276800,
+   "ts": 1795276800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "de34de3515e761b6fc6c2ae5b9e6adbf310101b9015d1a5a1c8be82e45a3e334",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 763,
+     "stop_bp": 733,
+     "expected_move_bp": 1203,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795248000,
+   "ts": 1795248000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "38453d63e234fd97d383a53fc042e323f31a710bfcdb85084345272cfc5df758",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 120,
+     "stop_bp": 416,
+     "expected_move_bp": 707,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795243800,
+   "ts": 1795243800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "062fbfeb649b3b5521654f87e60b7c0dadbd10fe7fd9357af18b9da34b2a0143",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1883,
+     "stop_bp": 520,
+     "expected_move_bp": 1093,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "39dd403d620118a27d19efc6acf0cb9224cb84f57ebacd9d1b7abd2897a14bca",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 891,
+     "stop_bp": 690,
+     "expected_move_bp": 847,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "ETH/EUR",
+    "type": "move",
+    "variation_bp": 473,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795233600,
+   "ts": 1795233600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "b7553d623eadbb3794adce8c8b645e7d8b9eaf677a9a80f220730a7eba84d93f",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 323,
+     "stop_bp": 847,
+     "expected_move_bp": 1126,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "7a23cdce7b076f979e885b50a691684a9b1742cf7328220ce78a45881c3e535e",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 685,
+     "stop_bp": 225,
+     "expected_move_bp": 694,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795219200,
+   "ts": 1795219200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "447d8075c04b73a5b26445d82be7c8a6195de5633e44ffa83e68f71645364b52",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 844,
+     "stop_bp": 833,
+     "expected_move_bp": 997,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "0a6d86f292695c5d79b2fb9b14107b8ae12a56c1488d16d4b91cf8034392e0c1",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1579,
+     "stop_bp": 346,
+     "expected_move_bp": 684,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [
+    {
+     "ts": 1795219200,
+     "order_id": "exit:benchmark:random:XRP/EUR:1795219200:dormancy",
+     "symbol": "XRP/EUR",
+     "side": "sell",
+     "qty": 2394689188,
+     "price_ueur": 829490,
+     "fee_ueur": 99319,
+     "reason": "dormancy"
+    }
+   ],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795204800,
+   "ts": 1795204800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "035ee8ecb7680b5c1abf99f9841b722f028a90327ddbe6de3721b0f77b1335b4",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 788,
+     "stop_bp": 525,
+     "expected_move_bp": 598,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795190400,
+   "ts": 1795190400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "603f2f4d9c3162c1d92433b622559458c0c99d9c372bee43752c1b599aa90375",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1595,
+     "stop_bp": 213,
+     "expected_move_bp": 521,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "973eeeb8a9390c85255c6140075cde849f2cecca7a89e17e2a4ea10ca1eab56a",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1239,
+     "stop_bp": 850,
+     "expected_move_bp": 592,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795188300,
+   "ts": 1795188300,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1795188300,
+     "order_id": "stop:benchmark:random:LINK/EUR:watch:1795188300",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "qty": 177946510,
+     "price_ueur": 7639420,
+     "fee_ueur": 67971,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": {
+    "symbol": "LINK/EUR",
+    "type": "move",
+    "variation_bp": -502,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795188000,
+   "ts": 1795188000,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1795188000,
+     "order_id": "stop:benchmark:random:LTC/EUR:watch:1795188000",
+     "symbol": "LTC/EUR",
+     "side": "sell",
+     "qty": 437454833,
+     "price_ueur": 36770000,
+     "fee_ueur": 804261,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795176000,
+   "ts": 1795176000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "9a8b70e1a1d6b49ed7aae2ac52322b4ce071a17c4ee1fa3bc6f6805d7483eb69",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1012,
+     "stop_bp": 278,
+     "expected_move_bp": 710,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "157b2a9729f9fccb7893a4c73ade58d01babaa8384ed6c6f0c2e68ef3bad404a",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1869,
+     "stop_bp": 891,
+     "expected_move_bp": 1487,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795161600,
+   "ts": 1795161600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "6c3e1b326763ec4c4d7315135127dc5d162a6367f719e52098af657e69172177",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1526,
+     "stop_bp": 440,
+     "expected_move_bp": 1498,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795118400,
+   "ts": 1795118400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "3a36a58e76a7ca6a906ffdc3ad5c17d97f1c58c0ae5fb79ec5bbc725850f948d",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 384,
+     "stop_bp": 376,
+     "expected_move_bp": 880,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "dde085f42f857175348cdf24dbfd30b75532022c16b3b45b4264555a5d35cea8",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 705,
+     "stop_bp": 725,
+     "expected_move_bp": 684,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795060800,
+   "ts": 1795060800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "34b9b32cdfafbdec266caeec9aa6a5f2a8609e7e5f6d850f3897d941a5321062",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 127,
+     "stop_bp": 405,
+     "expected_move_bp": 777,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795046400,
+   "ts": 1795046400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "87f326ffc9dee43aeafd153ad1437ac098ca4137ff8c47297575d9616af8efd8",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 883,
+     "stop_bp": 783,
+     "expected_move_bp": 1365,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "54ad1d3df6a7a936f5c9609ffc8890a43404024aa9fba09a946a852cb62f4c0a",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 123,
+     "stop_bp": 518,
+     "expected_move_bp": 710,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "KILL_SWITCH"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1795032000,
+   "ts": 1795032000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "fb9bdcef2c9f41349977cd305a5b921bc0586bdfc3404380ba8bcdb43462d7c3",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1259,
+     "stop_bp": 975,
+     "expected_move_bp": 609,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794988800,
+   "ts": 1794988800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "8d93ed101fba70432499f72dd397ea996b1b54167c12a1d8a360b76ae12d996a",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 1839,
+     "stop_bp": 895,
+     "expected_move_bp": 1038,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 437454833,
+     "fills": [
+      {
+       "ts": 1794988800,
+       "order_id": "8d93ed101fba70432499f72dd397ea996b1b54167c12a1d8a360b76ae12d996a",
+       "symbol": "LTC/EUR",
+       "side": "buy",
+       "qty": 437454833,
+       "price_ueur": 40800000,
+       "fee_ueur": 892408,
+       "reason": "intent"
+      }
+     ]
+    },
+    {
+     "intent_id": "c46c5bb99a5d178867c355e1439651bf0db3f9098ad4b3c414f22e74ef55de45",
+     "symbol": "XRP/EUR",
+     "side": "sell",
+     "size_bp": 3200,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 1126912559,
+     "fills": [
+      {
+       "ts": 1794988800,
+       "order_id": "c46c5bb99a5d178867c355e1439651bf0db3f9098ad4b3c414f22e74ef55de45",
+       "symbol": "XRP/EUR",
+       "side": "sell",
+       "qty": 1126912559,
+       "price_ueur": 911720,
+       "fee_ueur": 51372,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794945600,
+   "ts": 1794945600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "715e3d442d2d01b17f184dd64a1c73a57577831bd5d1c774076710eb5ff8064b",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "size_bp": 8034,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 727173069,
+     "fills": [
+      {
+       "ts": 1794945600,
+       "order_id": "715e3d442d2d01b17f184dd64a1c73a57577831bd5d1c774076710eb5ff8064b",
+       "symbol": "LINK/EUR",
+       "side": "sell",
+       "qty": 727173069,
+       "price_ueur": 8257320,
+       "fee_ueur": 300226,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794931200,
+   "ts": 1794931200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "05ba1802216de61567895aa6b68d93b0de5f5c2fb94ec640f2a9644cf8b17c8d",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1930,
+     "stop_bp": 905,
+     "expected_move_bp": 514,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794902400,
+   "ts": 1794902400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "80320dcca8d9d85fa06cb04e6452c5f025e7b21aa4eb7af6e9112f488cad426f",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1306,
+     "stop_bp": 454,
+     "expected_move_bp": 832,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "b4b7979d73746f8fc41f063244205f9de08151922b94f2358297ecc54d45325c",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 661,
+     "stop_bp": 497,
+     "expected_move_bp": 980,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794888000,
+   "ts": 1794888000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "a33e25541cf1bf8dc1110757f1be2083be0b15f7416fc79a4c78607e2b1e53f7",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1361,
+     "stop_bp": 961,
+     "expected_move_bp": 787,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794873600,
+   "ts": 1794873600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "d6e6f5f003965c072c07a4e70ca8d7ecfe07a0ccee980fa6c6225ce6c408bbf4",
+     "symbol": "XRP/EUR",
+     "side": "sell",
+     "size_bp": 6449,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 6395609592,
+     "fills": [
+      {
+       "ts": 1794873600,
+       "order_id": "d6e6f5f003965c072c07a4e70ca8d7ecfe07a0ccee980fa6c6225ce6c408bbf4",
+       "symbol": "XRP/EUR",
+       "side": "sell",
+       "qty": 6395609592,
+       "price_ueur": 865500,
+       "fee_ueur": 276771,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794859200,
+   "ts": 1794859200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "8025884aa37094b324c0888104cfce256e2ebd3122411f9145485b447e71fb18",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "size_bp": 4705,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 804265838,
+     "fills": [
+      {
+       "ts": 1794859200,
+       "order_id": "8025884aa37094b324c0888104cfce256e2ebd3122411f9145485b447e71fb18",
+       "symbol": "LINK/EUR",
+       "side": "sell",
+       "qty": 804265838,
+       "price_ueur": 8360250,
+       "fee_ueur": 336194,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794787200,
+   "ts": 1794787200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "64589d997ef012e4bcf06b6474ae5f84be450d7b61951cb83a02d01af5592307",
+     "symbol": "XRP/EUR",
+     "side": "sell",
+     "size_bp": 5388,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 11585848806,
+     "fills": [
+      {
+       "ts": 1794787200,
+       "order_id": "64589d997ef012e4bcf06b6474ae5f84be450d7b61951cb83a02d01af5592307",
+       "symbol": "XRP/EUR",
+       "side": "sell",
+       "qty": 11585848806,
+       "price_ueur": 881830,
+       "fee_ueur": 510838,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794772800,
+   "ts": 1794772800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "55015a678989c161871c9787c730f065d73a1175c7a8a3d662a67398596b9e57",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 900,
+     "stop_bp": 348,
+     "expected_move_bp": 525,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794744000,
+   "ts": 1794744000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "c56fd93be1984658d57d0b7469efdafa510d6d64ac1690883818258c40024170",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1479,
+     "stop_bp": 873,
+     "expected_move_bp": 1311,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 1709385417,
+     "fills": [
+      {
+       "ts": 1794744000,
+       "order_id": "c56fd93be1984658d57d0b7469efdafa510d6d64ac1690883818258c40024170",
+       "symbol": "LINK/EUR",
+       "side": "buy",
+       "qty": 1709385417,
+       "price_ueur": 8416730,
+       "fee_ueur": 719372,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794734400,
+   "ts": 1794734400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "b0d1e45abef9177536ce96ff7f946a1390ff6f28a23941b3a25760f5b648f20f",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 105,
+     "stop_bp": 628,
+     "expected_move_bp": 1380,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "0f05995bce73fbf110d1db31599eddca172edb69034a4affb664469a4ee9a58c",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 772,
+     "stop_bp": 308,
+     "expected_move_bp": 1013,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "SOL/EUR",
+    "type": "move",
+    "variation_bp": 322,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794715200,
+   "ts": 1794715200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "df26474e8c6d0b50a20744813d46d282d62006b0c0982b1c3fd7c0e33cd8e3d7",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1905,
+     "stop_bp": 655,
+     "expected_move_bp": 1009,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794711000,
+   "ts": 1794711000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "792fe9f48226aa1907449acbee56a28ec71acd5a48c5f2c1449ae1f4a9fbde62",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 513,
+     "stop_bp": 543,
+     "expected_move_bp": 1150,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "XRP/EUR",
+    "type": "move",
+    "variation_bp": 477,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794707100,
+   "ts": 1794707100,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "e9ac7dfcc4d2df5e189cb6fcc2877926da2e65c1c0d5d357a00e6a3be16c742b",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 696,
+     "stop_bp": 428,
+     "expected_move_bp": 510,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "SOL/EUR",
+    "type": "move",
+    "variation_bp": -353,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794700800,
+   "ts": 1794700800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "9aadfec8a65054c3c4c1c9bb4f50ba0f04150f158ab50869a7badcaf23a58c7e",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1857,
+     "stop_bp": 387,
+     "expected_move_bp": 1481,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 21503060145,
+     "fills": [
+      {
+       "ts": 1794700800,
+       "order_id": "9aadfec8a65054c3c4c1c9bb4f50ba0f04150f158ab50869a7badcaf23a58c7e",
+       "symbol": "XRP/EUR",
+       "side": "buy",
+       "qty": 21503060145,
+       "price_ueur": 833090,
+       "fee_ueur": 895700,
+       "reason": "intent"
+      }
+     ]
+    },
+    {
+     "intent_id": "4d4810fd8a83d7d2df3459825f5ae7ef1c431f81bd68cbd1bbdb779d231a9feb",
+     "symbol": "ETH/EUR",
+     "side": "buy",
+     "size_bp": 1605,
+     "stop_bp": 718,
+     "expected_move_bp": 1466,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794690900,
+   "ts": 1794690900,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "8f29b5401e6d3f7acf4ca856a09201e908b00c0b6837b440da195bc6125d2580",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1100,
+     "stop_bp": 744,
+     "expected_move_bp": 1382,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "wakeup",
+   "trigger": {
+    "symbol": "ETH/EUR",
+    "type": "move",
+    "variation_bp": -351,
+    "window_s": 3600
+   },
+   "wakeup_status": "complete"
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794688800,
+   "ts": 1794688800,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1794688800,
+     "order_id": "stop:benchmark:random:LINK/EUR:watch:1794688800",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "qty": 973894278,
+     "price_ueur": 8096830,
+     "fee_ueur": 394273,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794686400,
+   "ts": 1794686400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "bbf95116afa96d82e4ef50f3d27ed59315e42e797610d00080c294b6f9d94135",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1368,
+     "stop_bp": 351,
+     "expected_move_bp": 1125,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794672900,
+   "ts": 1794672900,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1794672900,
+     "order_id": "stop:benchmark:random:LTC/EUR:watch:1794672900",
+     "symbol": "LTC/EUR",
+     "side": "sell",
+     "qty": 61844131,
+     "price_ueur": 41380000,
+     "fee_ueur": 127956,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794672000,
+   "ts": 1794672000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "8143fd530382d9d5797477985f9a9f2ef3475db875b2c2d2543fd84f5675b747",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 438,
+     "stop_bp": 218,
+     "expected_move_bp": 805,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794657600,
+   "ts": 1794657600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "312c4d8c0d751ea8f3bf42f75bd3bf14772ebb661d9b3a317db08d0ec1c3047c",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "size_bp": 4440,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 777714135,
+     "fills": [
+      {
+       "ts": 1794657600,
+       "order_id": "312c4d8c0d751ea8f3bf42f75bd3bf14772ebb661d9b3a317db08d0ec1c3047c",
+       "symbol": "LINK/EUR",
+       "side": "sell",
+       "qty": 777714135,
+       "price_ueur": 8733520,
+       "fee_ueur": 339610,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794628800,
+   "ts": 1794628800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "8266ca39546fccbae3b9d5e97eeca057a3b9ba55ca521773bb6eadf6d18410af",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 1154,
+     "stop_bp": 924,
+     "expected_move_bp": 873,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794627300,
+   "ts": 1794627300,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1794627300,
+     "order_id": "stop:benchmark:random:BTC/EUR:watch:1794627300",
+     "symbol": "BTC/EUR",
+     "side": "sell",
+     "qty": 48190,
+     "price_ueur": 60521500000,
+     "fee_ueur": 145827,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794614400,
+   "ts": 1794614400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "74f495947aedcbfea7dd4a3237c824b2e5aad851dd2e4cbd8a24a7061cd60330",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 284,
+     "stop_bp": 794,
+     "expected_move_bp": 1387,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 61844131,
+     "fills": [
+      {
+       "ts": 1794614400,
+       "order_id": "74f495947aedcbfea7dd4a3237c824b2e5aad851dd2e4cbd8a24a7061cd60330",
+       "symbol": "LTC/EUR",
+       "side": "buy",
+       "qty": 61844131,
+       "price_ueur": 44950000,
+       "fee_ueur": 138995,
+       "reason": "intent"
+      }
+     ]
+    },
+    {
+     "intent_id": "8e609de1b247675f34a352292d659b302b72cbe4db733c67f03f53e5c25e70ab",
+     "symbol": "BTC/EUR",
+     "side": "sell",
+     "size_bp": 2925,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 19922,
+     "fills": [
+      {
+       "ts": 1794614400,
+       "order_id": "8e609de1b247675f34a352292d659b302b72cbe4db733c67f03f53e5c25e70ab",
+       "symbol": "BTC/EUR",
+       "side": "sell",
+       "qty": 19922,
+       "price_ueur": 61993400000,
+       "fee_ueur": 61752,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794600000,
+   "ts": 1794600000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "c522dacedb5db97cfc2286af1ae79eaa8429e6596658aa1d806fd7ad8aa84745",
+     "symbol": "XRP/EUR",
+     "side": "buy",
+     "size_bp": 439,
+     "stop_bp": 294,
+     "expected_move_bp": 1399,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794585600,
+   "ts": 1794585600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "26bc467acf99a123a9a6df00a245690f0ec86c86a35fb3377e846844cd29a7a9",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 496,
+     "stop_bp": 616,
+     "expected_move_bp": 1196,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "SPREAD_ANOMALY"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794556800,
+   "ts": 1794556800,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "1cd9ad14885d208c2c909f7249781a85a60a8041bc8cf32a4f62b3a9bf28f2b8",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 1656,
+     "stop_bp": 859,
+     "expected_move_bp": 613,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794542400,
+   "ts": 1794542400,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "08bee1c338cdbaaf688367c3df2a4e7cbed54a9dad0e3dc94ac454732fc17a61",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1582,
+     "stop_bp": 830,
+     "expected_move_bp": 975,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 1751608413,
+     "fills": [
+      {
+       "ts": 1794542400,
+       "order_id": "08bee1c338cdbaaf688367c3df2a4e7cbed54a9dad0e3dc94ac454732fc17a61",
+       "symbol": "LINK/EUR",
+       "side": "buy",
+       "qty": 1751608413,
+       "price_ueur": 8829700,
+       "fee_ueur": 773309,
+       "reason": "intent"
+      }
+     ]
+    },
+    {
+     "intent_id": "0297e02e072cdbd3172918e9ce78a72b4ed10bb5b9f7a51e4e55874574e67e0d",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 654,
+     "stop_bp": 407,
+     "expected_move_bp": 652,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794542100,
+   "ts": 1794542100,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1794542100,
+     "order_id": "stop:benchmark:random:LINK/EUR:watch:1794542100",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "qty": 681239624,
+     "price_ueur": 8748130,
+     "fee_ueur": 297979,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794540300,
+   "ts": 1794540300,
+   "kind": "stop_watch",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [],
+   "outputs": [
+    {
+     "ts": 1794540300,
+     "order_id": "stop:benchmark:random:SOL/EUR:watch:1794540300",
+     "symbol": "SOL/EUR",
+     "side": "sell",
+     "qty": 98506604,
+     "price_ueur": 71490000,
+     "fee_ueur": 352112,
+     "reason": "stop"
+    }
+   ],
+   "llm_round": "watch",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794528000,
+   "ts": 1794528000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "e504e5cf2e0e28230c4ce150d554a847165f078aed936cde7aab2bc80a4ac075",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 447,
+     "stop_bp": 641,
+     "expected_move_bp": 897,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 68112,
+     "fills": [
+      {
+       "ts": 1794528000,
+       "order_id": "e504e5cf2e0e28230c4ce150d554a847165f078aed936cde7aab2bc80a4ac075",
+       "symbol": "BTC/EUR",
+       "side": "buy",
+       "qty": 68112,
+       "price_ueur": 64666700000,
+       "fee_ueur": 220229,
+       "reason": "intent"
+      }
+     ]
+    },
+    {
+     "intent_id": "9095c58d1da742eb9df2ace1306d3408523346286a30c2437153e53d85c367a2",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 688,
+     "stop_bp": 528,
+     "expected_move_bp": 703,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES",
+      "TOO_SOON"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794513600,
+   "ts": 1794513600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "358b5be3d05a3e7cacc2a66fad5feb6909da581e8a975557e42b1b5453977785",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 971,
+     "stop_bp": 741,
+     "expected_move_bp": 818,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "ea6483dd55e621c4886eb9293ddc5be5abaa1f48b8ff49b86c3f9c1032b0c2a7",
+     "symbol": "BTC/EUR",
+     "side": "buy",
+     "size_bp": 1804,
+     "stop_bp": 516,
+     "expected_move_bp": 709,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794499200,
+   "ts": 1794499200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "211ab8ff264237f72523570de8f135437bf6622fba5ee16d754ae7d4c8fd5bd4",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 919,
+     "stop_bp": 757,
+     "expected_move_bp": 1258,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794456000,
+   "ts": 1794456000,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "64612cdaa781898246421fe187360cc4da3da770ee0d11f75dfabc16213b27ae",
+     "symbol": "SOL/EUR",
+     "side": "sell",
+     "size_bp": 1794,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 21535564,
+     "fills": [
+      {
+       "ts": 1794456000,
+       "order_id": "64612cdaa781898246421fe187360cc4da3da770ee0d11f75dfabc16213b27ae",
+       "symbol": "SOL/EUR",
+       "side": "sell",
+       "qty": 21535564,
+       "price_ueur": 75180000,
+       "fee_ueur": 80953,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794441600,
+   "ts": 1794441600,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "34dc209101216417931dad634009b881e1de8d2ad15c00addc7309bde4fe7ff0",
+     "symbol": "LTC/EUR",
+     "side": "buy",
+     "size_bp": 880,
+     "stop_bp": 222,
+     "expected_move_bp": 928,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": false,
+     "reasons": [
+      "DAILY_TRADES"
+     ],
+     "qty": 0,
+     "fills": []
+    },
+    {
+     "intent_id": "7a7d3b47ebbde5e63657812b87c5313d3a533204cad4a0e6fddd685f50307514",
+     "symbol": "LINK/EUR",
+     "side": "sell",
+     "size_bp": 6309,
+     "stop_bp": null,
+     "expected_move_bp": null,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 1164438034,
+     "fills": [
+      {
+       "ts": 1794441600,
+       "order_id": "7a7d3b47ebbde5e63657812b87c5313d3a533204cad4a0e6fddd685f50307514",
+       "symbol": "LINK/EUR",
+       "side": "sell",
+       "qty": 1164438034,
+       "price_ueur": 9179450,
+       "fee_ueur": 534446,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  },
+  {
+   "portfolio": "benchmark:random",
+   "cycle": 1794427200,
+   "ts": 1794427200,
+   "kind": "benchmark",
+   "skip_reason": null,
+   "model_requested": null,
+   "model_returned": null,
+   "cost_uusd": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "parse_error": null,
+   "justification": null,
+   "actions": [
+    {
+     "intent_id": "289b669f644fdb7b523eb0e0476145a280658cd68e53c745a29904aaa2b2036b",
+     "symbol": "SOL/EUR",
+     "side": "buy",
+     "size_bp": 924,
+     "stop_bp": 640,
+     "expected_move_bp": 1224,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 120042168,
+     "fills": [
+      {
+       "ts": 1794427200,
+       "order_id": "289b669f644fdb7b523eb0e0476145a280658cd68e53c745a29904aaa2b2036b",
+       "symbol": "SOL/EUR",
+       "side": "buy",
+       "qty": 120042168,
+       "price_ueur": 76590000,
+       "fee_ueur": 459702,
+       "reason": "intent"
+      }
+     ]
+    },
+    {
+     "intent_id": "30ebe4bc751d11a419a27e434c9f172912e2b91f96cc60ab6bd56fa2bb992cca",
+     "symbol": "LINK/EUR",
+     "side": "buy",
+     "size_bp": 1752,
+     "stop_bp": 679,
+     "expected_move_bp": 1193,
+     "horizon_h": null,
+     "confidence_pct": null,
+     "approved": true,
+     "reasons": [],
+     "qty": 1845677658,
+     "fills": [
+      {
+       "ts": 1794427200,
+       "order_id": "30ebe4bc751d11a419a27e434c9f172912e2b91f96cc60ab6bd56fa2bb992cca",
+       "symbol": "LINK/EUR",
+       "side": "buy",
+       "qty": 1845677658,
+       "price_ueur": 9440370,
+       "fee_ueur": 871194,
+       "reason": "intent"
+      }
+     ]
+    }
+   ],
+   "outputs": [],
+   "llm_round": "scheduled_round",
+   "trigger": null,
+   "wakeup_status": null
+  }
+ ],
+ "series_ueur": [
+  990287548,
+  990045182,
+  981640042,
+  983550606,
+  985890245,
+  983768271,
+  986421869,
+  983485817,
+  977714596,
+  977084302,
+  977851607,
+  972818625,
+  971199145,
+  968388157,
+  978397831,
+  975135817,
+  976737701,
+  974307891,
+  975023579,
+  978250913,
+  975663790,
+  974318417,
+  974003642,
+  973475117,
+  975678278,
+  973913140,
+  974914236,
+  974726786,
+  975508188,
+  974503101,
+  973825543,
+  974721235,
+  974418391,
+  974216253,
+  971376093,
+  969222836,
+  968929408,
+  970067277,
+  972975438,
+  972832888,
+  972742506,
+  967477683,
+  965270843,
+  963188312,
+  960379369,
+  961092349,
+  958969226,
+  952453303,
+  952201143,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  952435883,
+  951471778,
+  951435228,
+  954448661,
+  953175621,
+  954754837,
+  953627796,
+  955396150,
+  955861307,
+  958978796,
+  960937583,
+  960453930,
+  959310419,
+  959741402,
+  959685463,
+  959052311,
+  958636685,
+  958551882,
+  958502789,
+  957899919,
+  957901522,
+  958461899,
+  959131933,
+  958531098,
+  959216427,
+  959223150,
+  958490269,
+  958797841,
+  958411757,
+  957962025,
+  957696030,
+  957695761,
+  957372532,
+  958690491,
+  958473724,
+  958470632,
+  958853272,
+  958815809,
+  957770285,
+  957977981,
+  958262022,
+  956940333,
+  956594600,
+  956917485,
+  955207371,
+  955662380,
+  952527296,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411,
+  951901411
+ ],
+ "archive": null
+}
