@@ -822,3 +822,9 @@ def test_pause_note_says_who_was_blocked_and_who_was_not(tmp_path):
 def test_random_benchmark_page_says_which_rounds_it_plays(site):
     page = text(read(site, f"derivatives/{P.slug(P.RANDOM)}.html"))
     assert "at each scheduled round and market wake-up, not at the AIs' private calls" in page
+
+
+def test_home_says_what_the_engine_scale_means(site):
+    home = text(read(site, "index.html"))
+    assert "engine-only twin run at 1x" not in home
+    assert "about 0.7x leverage on average, with peaks of 2 to 3x" in home

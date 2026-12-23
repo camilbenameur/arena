@@ -196,7 +196,7 @@ HOW = """<details class="how"><summary>How it works</summary>
 <dl>
 <dt>Play money, real prices</dt><dd>Orders are simulated on Kraken's public futures prices, fees included. No real euro is involved.</dd>
 <dt>AI or no AI</dt><dd>The AIs (Claude Haiku, Sonnet, Opus, and the Trend Council) decide and explain each decision. The portfolios marked "no AI" are benchmarks: they follow a fixed rule (a basket held as is, a 20-day trend, random orders, a carry that earns funding, the trend engine alone). A useful AI must beat them, fees included.</dd>
-<dt>Leverage</dt><dd>The Trend Council and its engine-only twin run at 1x, the solo AIs at up to 2x, the basket and the carry at 1x.</dd>
+<dt>Leverage</dt><dd>The Trend Council and its engine-only twin run the trend engine at scale 1: about 0.7x leverage on average, with peaks of 2 to 3x, capped at 10x by their policy. The solo AIs go up to 2x, the basket and the carry are at 1x.</dd>
 <dt>One start, one scale</dt><dd>Every curve is counted from the same instant and starts at 0%. The figures in the journal and on each portfolio page keep their own base: only this display is rebased.</dd>
 <dt>Everything is published</dt><dd>Decisions, reasons, guardrail refusals and a verifiable journal: see <a href="method.html">Method</a>.</dd>
 </dl></details>"""
