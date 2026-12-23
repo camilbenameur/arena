@@ -59,7 +59,7 @@ Continuous integration (`.github/workflows/tests.yml`) only runs the test suite 
 - **Hash-chained journal**: `var/journal/events.jsonl` (and `var-perp/` for the perpetual-futures league), one line per event `{seq, ts, type, payload, prev_hash, hash}` with `hash = sha256(canonical record)`. No floats allowed; truncated lines are reported, never silently repaired. `arena verify` walks the chain.
 - **Ledger**: a SQLite database that can always be rebuilt from the journal (`arena rebuild-ledger`).
 - **Kill switch**: a sentinel file (`arena kill` / `arena unkill`) halts trading at the next cycle, optionally flattening positions at once.
-- **Seasons**: a season freezes code, configuration, risk policy and prompt by sha256; any change aborts the next cycle unless a written waiver is journaled.
+- **Seasons**: a season freezes the spot league's code, configuration, risk policy and prompt by sha256; any change aborts the next cycle unless a written waiver is journaled. The futures league (`arena/perp/`) and the site are outside the freeze.
 
 ## Research
 
