@@ -52,7 +52,6 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from arena.journal import Journal
 from arena.ops import dormancy, killswitch
 from arena.ops.notify import Notifier
 from arena.paths import Paths
@@ -69,6 +68,7 @@ from arena.perp.council import CouncilConfig, CouncilConfigError, load_councils_
 from arena.perp.counters import counters_for
 from arena.perp.hunter import HUNTER_SAFETY_HOLD_S, HunterConfig, HunterConfigError, load_hunter_config
 from arena.perp.hunter import PORTFOLIO_KIND as HUNTER_KIND
+from arena.perp.journal_reader import CachedJournal
 from arena.perp.kraken_futures import CLOSE_GRACE_S, KrakenFuturesClient
 from arena.perp.ledger import BP, HOUR_S, MINUTE_S, PerpLedgerError, equity_ueur, qty_seconds
 from arena.perp.llm_league import (
@@ -211,6 +211,7 @@ class PerpWatcher:
         news: NewsConfig | None = None,
         trend_runner: Runner = _default_runner,
         hunter: HunterConfig | None = None,
+        journal: CachedJournal | None = None,
     ) -> None:
         self.var = var
         self.hunter = hunter if hunter is not None and hunter.enabled else None
@@ -220,7 +221,7 @@ class PerpWatcher:
         self.specs = specs
         self.symbols = [i.kraken_symbol for i in cfg.instruments]
         self.store = PerpDataStore(data_root(var))
-        self.journal = Journal(var / "journal" / "events.jsonl")
+        self.journal = journal or CachedJournal(var / "journal" / "events.jsonl")  # shared with the simulator
         self.sim = PerpSimulator(
             self.journal,
             {s: specs[s].tick_uusd for s in self.symbols},
@@ -1672,7 +1673,7 @@ def main(argv: list[str] | None = None) -> int:
     if var == spot.var.resolve() or spot.var.resolve() in var.parents:
         print("refusing to use the spot league state directory for the perp league", file=sys.stderr)
         return 2
-    journal = Journal(var / "journal" / "events.jsonl")
+    journal = CachedJournal(var / "journal" / "events.jsonl")  # one per tick: each line is parsed once
     notifier = Notifier(None, spot.secrets)  # the watcher journals its alerts itself
     now_ts = int(time.time())
     try:
@@ -1730,8 +1731,9 @@ def main(argv: list[str] | None = None) -> int:
                 now_ts,
             )
         w = PerpWatcher(
-            var, cfg, policy, specs, spot_paths=spot, notifier=notifier, llm=llm, news=news, hunter=hunter
-        )
+            var, cfg, policy, specs, spot_paths=spot, notifier=notifier, llm=llm, news=news, hunter=hunter,
+            journal=journal,
+        )  # fmt: skip
         rep = w.tick(now_ts)
     except Exception as exc:
         notifier.send(
