@@ -11,10 +11,16 @@ Everything is launched from the repository directory with `uv run arena <command
 ## Stopping everything
 1. `arena kill`: no more buys; at the next cycle the LLM and random portfolios are flattened.
 2. `arena kill --now`: same, with immediate flattening (under a minute). The file `~/.config/arena/KILL` has the same effect as `var/KILL`.
-3. Full stop: `systemctl --user disable --now arena-cycle.timer arena-watch.timer`. To restart: `arena unkill`, then `systemctl --user enable --now arena-cycle.timer arena-watch.timer`. (To stop only the watch: see "Watch and wake-ups".)
+3. Full stop, both the spot and the futures leagues. The kill switch alone is not enough: the futures models are still called (their entries are refused), and the futures basket, trend and carry benchmarks keep trading.
+   - First `arena kill --now`, not a plain `arena kill`: the spot league flattens at once, whereas a plain `arena kill` leaves it to a next cycle that will not run any more.
+   - Wait for the next `arena-perp-watcher` tick (every 5 minutes), which flattens the futures league: `journalctl --user -u arena-perp-watcher.service -n 40`.
+   - Then `systemctl --user disable --now arena-cycle.timer arena-watch.timer arena-perp-collect.timer arena-perp-watcher.timer arena-publish.timer arena-perp-hunter.service arena-site.service`. A run already started (cycle, tick, publication) finishes on its own.
+
+   To restart: `arena unkill`, then `systemctl --user enable --now arena-cycle.timer arena-watch.timer arena-perp-collect.timer arena-perp-watcher.timer arena-publish.timer arena-site.service` (`arena-perp-hunter` stays off: retired). (To stop only the watch: see "Watch and wake-ups".)
 
 ## Flattening everything
 `arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) stay invested: they are references, not decision-makers.
+The futures league flattens at the next `arena-perp-watcher` tick, not at the command: the AIs, the councils, the engine-only benchmark and the random trader; its basket, trend and carry benchmarks go on. `arena status` shows the spot league only.
 
 ## Confirming presence (dormancy)
 `arena ack` at least once every 7 days: with no ack for 7 days, no more entries; after 9 days, the LLMs and the random trader are flattened. (With no ack at all, the count starts from the first launch.)
