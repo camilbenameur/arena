@@ -789,14 +789,28 @@ def test_official_league_one_start_one_scale_and_archives_apart(site):
     assert "own scale" in arch and arch.count("Own scale") == 0 and 'href="archives.html"' in home
 
 
+def test_official_chart_carries_the_league_pauses():
+    """The home page shows when the AIs were blocked while the rules kept trading."""
+    from arena.site import league
+
+    t0, pid = league.OFFICIAL_START_TS, "llm-perp:claude-opus-5-5"
+    chart = {"x": [t0 - 100, t0, t0 + 50, t0 + 100], "pauses": [[t0 - 90, t0 - 80], [t0 + 40, t0 + 100]],
+             "series": [{"id": pid, "slug": "s", "kind": "llm", "values": [100.0, 100.0, 101.0, 102.0]}]}  # fmt: skip
+    perp = {"chart": chart, "portfolios": [{"id": pid, "name": "Claude Opus 5.5", "kind": "llm"}]}
+    assert league.official_chart(perp)["pauses"] == [[t0 + 40, t0 + 100]]
+
+
 def test_pause_note_says_who_was_blocked_and_who_was_not(tmp_path):
     """Futures: the reference benchmarks trade through a pause, unlike the spot ones (their buys are refused)."""
+    from arena.site import league
+
     spot = synthetic_journal(tmp_path / "var" / "journal" / "events.jsonl")
     perp = F.build(tmp_path / "var-perp" / "journal" / "events.jsonl")
     config, policy = _cfg()
-    with mock.patch("arena.site.site_pauses.dormancy_pauses", return_value=[[0, 2 * NOW]]):
+    with (mock.patch("arena.site.site_pauses.dormancy_pauses", return_value=[[0, 2 * NOW]]),
+          mock.patch.object(league, "OFFICIAL_START_TS", F.T0 + 3_600)):  # fmt: skip
         build(spot.path, tmp_path / "site", config=config, policy=policy, now_ts=NOW, perp_journal=perp)
-    for page in ("councils.html", "derivatives.html"):
+    for page in ("index.html", "councils.html", "derivatives.html"):
         t = text(read(tmp_path / "site", page))
         assert "League paused, " in t, page
         assert "The basket, trend and carry benchmarks kept following their rules." in t, page
