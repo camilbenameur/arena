@@ -30,7 +30,8 @@ Retired portfolios stay on the dashboard, archived, with their full history.
 uv sync
 uv run pytest -q -m "not network"
 uv run arena --help
-uv run arena verify       # check the journal chain
+uv run arena verify       # check the spot journal chain
+uv run arena --var var-perp verify   # check the futures journal chain
 uv run arena status
 ```
 
@@ -50,13 +51,13 @@ The production instance runs on a single Linux host, as systemd **user** units i
 
 **Who publishes.** Only the host publishes, and only outbound: `ops/publish.py` builds the site from the journal, refuses to continue if the output matches a forbidden pattern (secrets, tokens, local paths, e-mail addresses, owner-specific strings), then force-pushes a single orphan commit to the `gh-pages` branch from a separate clone kept outside the repository. Nothing in the GitHub workflows publishes, and the `main` branch is never touched by the publication, so merging to `main` does not trigger or disturb it. The public history of `gh-pages` keeps only the latest version; the hash-chained journal stays on the host.
 
-**If the host stops.** No decision round and no publication runs while it is down; the dashboard stays online, frozen at the last publication. On restart, timers marked `Persistent=true` fire once, for the current slot; the rounds of the earlier slots are lost, not replayed. Stops behave differently in the two leagues. Spot: the missed 5-minute watch ticks are not replayed, but the next cycle checks the stops against the 4 h bars since the previous one. Futures: the collector backfills the missed price candles, up to 7 days back, but not the EUR/USD quotes, and the watcher evaluates a position only with a quote under 30 minutes old. Past the first 30 minutes of an outage, held positions are therefore not evaluated: no stop, take-profit or margin close-out is applied to those minutes, and the tick that skips them reports "positions not evaluated". An entry order crossed more than 15 minutes before the restart is not executed late. The journals are append-only and hash-chained: run `arena verify` after any outage.
+**If the host stops.** No decision round and no publication runs while it is down; the dashboard stays online, frozen at the last publication. On restart, timers marked `Persistent=true` fire once, for the current slot; the rounds of the earlier slots are lost, not replayed. Stops behave differently in the two leagues. Spot: the missed 5-minute watch ticks are not replayed, but the next cycle checks the stops against the 4 h bars since the previous one. Futures: the collector backfills the missed price candles, up to 7 days back, but not the EUR/USD quotes, and the watcher evaluates a position only with a quote under 30 minutes old. Past the first 30 minutes of an outage, held positions are therefore not evaluated: no stop, take-profit or margin close-out is applied to those minutes, and the tick that skips them reports "positions not evaluated". An entry order crossed more than 15 minutes before the restart is not executed late. The journals are append-only and hash-chained: after any outage, run `arena verify` and `arena --var var-perp verify`.
 
 Continuous integration (`.github/workflows/tests.yml`) only runs the test suite and lint on pull requests and pushes to `main`; it has no access to the host or its data.
 
 ## Integrity
 
-- **Hash-chained journal**: `var/journal/events.jsonl` (and `var-perp/` for the perpetual-futures league), one line per event `{seq, ts, type, payload, prev_hash, hash}` with `hash = sha256(canonical record)`. No floats allowed; truncated lines are reported, never silently repaired. `arena verify` walks the chain.
+- **Hash-chained journal**: `var/journal/events.jsonl` (and `var-perp/` for the perpetual-futures league), one line per event `{seq, ts, type, payload, prev_hash, hash}` with `hash = sha256(canonical record)`. No floats allowed; truncated lines are reported, never silently repaired. `arena verify` walks the spot chain, `arena --var var-perp verify` the futures one.
 - **Ledger**: a SQLite database that can always be rebuilt from the journal (`arena rebuild-ledger`).
 - **Kill switch**: a sentinel file (`arena kill` / `arena unkill`) halts trading at the next cycle, optionally flattening positions at once.
 - **Seasons**: a season freezes the spot league's code, configuration, risk policy and prompt by sha256; any change aborts the next cycle unless a written waiver is journaled. The futures league (`arena/perp/`) and the site are outside the freeze.

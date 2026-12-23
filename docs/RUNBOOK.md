@@ -5,7 +5,7 @@ Everything is launched from the repository directory with `uv run arena <command
 
 ## Reading the state
 - `arena status`: last cycle, equity per portfolio (at the bid), freezes/halts, circuit breaker, dormancy, last alert, journal verify.
-- `arena verify`: is the journal chain intact? (exit code 0 = OK). Chain head = fingerprint of the whole history.
+- `arena verify`: is the journal chain intact? (exit code 0 = OK). Chain head = fingerprint of the whole history. It checks the spot journal only: run `arena --var var-perp verify` for the futures journal.
 - `journalctl --user -u arena-cycle.service -n 80`: output of the last cycle. `systemctl --user list-timers arena-cycle.timer`.
 
 ## Stopping everything
