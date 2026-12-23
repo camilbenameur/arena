@@ -817,3 +817,8 @@ def test_pause_note_says_who_was_blocked_and_who_was_not(tmp_path):
         assert "no new position could be opened" not in t, page
     t = text(read(tmp_path / "site", "spot.html"))
     assert "League paused, " in t and "no new position could be opened" in t and "kept following" not in t
+
+
+def test_random_benchmark_page_says_which_rounds_it_plays(site):
+    page = text(read(site, f"derivatives/{P.slug(P.RANDOM)}.html"))
+    assert "at each scheduled round and market wake-up, not at the AIs' private calls" in page
