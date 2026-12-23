@@ -529,7 +529,7 @@ def _luck_verdict(p: dict[str, Any], min_cycles: int) -> str:
     if d and d["significant"]:
         side = "above" if d["mean_diff"] > 0 else "below"
         return f'<span class="pill info">significant gap ({side} the basket)</span>'
-    return '<span class="pill neutral">not distinguishable from chance</span>'
+    return '<span class="pill neutral">not distinguishable from the basket</span>'
 
 
 def _sharpe_cell(p: dict[str, Any], min_cycles: int) -> str:
@@ -641,7 +641,7 @@ def _verdict(data: dict[str, Any]) -> str:
         return "At least one model differs significantly from the basket."
     if data["n_cycles"] < data["min_cycles_stats"]:
         return "Too early to conclude."
-    return "No model is distinguishable from chance."
+    return "No model is distinguishable from the basket."
 
 
 def _advanced(data: dict[str, Any], verdict: str = "") -> str:

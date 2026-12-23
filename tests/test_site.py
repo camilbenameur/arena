@@ -450,7 +450,7 @@ def test_table_figures_equal_the_replay(site):
 
 def test_indistinguishable_from_luck(site):
     index = read(site, "index.html")
-    assert "not distinguishable from chance" in index
+    assert "not distinguishable from the basket" in index and "distinguishable from chance" not in index
     summary = json.loads(read(site, "data/summary.json"))
     assert summary["any_llm_distinguishable"] is False
     sonnet = next(p for p in summary["portfolios"] if p["id"] == "llm:claude-sonnet-5-5")
