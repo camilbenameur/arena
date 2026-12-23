@@ -7,9 +7,9 @@ import os
 import pytest
 
 from arena.journal import Journal, JournalCorruptError
-from arena.perp import journal_reader
+from arena.perp import journal_reader, watcher
 from arena.perp.journal_reader import CachedJournal
-from tests.test_perp_watcher import T0, World
+from tests.test_perp_watcher import CFG, POLICY, SPECS, T0, World
 
 
 @pytest.fixture
@@ -148,6 +148,18 @@ def test_rotated_file_is_read_again(tmp_path):
     same(j, path)
 
 
+def test_replaced_file_with_the_same_last_line_is_read_again(tmp_path):
+    path = tmp_path / "events.jsonl"
+    fill(path, 3)
+    j = CachedJournal(path)
+    j.events()
+    lines = path.read_bytes().splitlines(keepends=True)
+    lines[0] = lines[0].replace(b'"note":"a"', b'"note":"b"')  # same length, the last line stays in place
+    (tmp_path / "new.jsonl").write_bytes(b"".join(lines))
+    os.replace(tmp_path / "new.jsonl", path)
+    same(j, path)
+
+
 @pytest.mark.parametrize("n", [3, 5])
 def test_file_rewritten_in_place_is_read_again(tmp_path, n):
     path = tmp_path / "events.jsonl"
@@ -175,3 +187,29 @@ def test_a_tick_parses_each_line_once(tmp_path, parsed, monkeypatch):
     w.w.journal.events()  # the tick event, appended after the tick's last read
     n = w.w.journal.path.read_bytes().count(b"\n")
     assert len(parsed) == n and len(set(parsed)) == n
+
+
+def test_the_command_builds_one_reader_for_the_tick(tmp_path, monkeypatch):
+    w = World(tmp_path)
+    built = []
+
+    class Spy(CachedJournal):
+        def __init__(self, path):
+            built.append(path)
+            super().__init__(path)
+
+    monkeypatch.setenv("ARENA_VAR", str(w.spot.var))
+    monkeypatch.setenv("ARENA_SECRETS", str(tmp_path / "secrets"))
+    monkeypatch.setattr(watcher, "CachedJournal", Spy)
+    monkeypatch.setattr(watcher.time, "time", lambda: T0 + 120)
+    for name, value in (
+        ("load_perp_config", CFG),
+        ("load_perp_policy", POLICY),
+        ("load_specs", SPECS),
+        ("load_llm_league", None),
+        ("load_news_config", None),
+        ("load_hunter_config", None),
+    ):
+        monkeypatch.setattr(watcher, name, lambda *a, _value=value: _value)
+    assert watcher.main(["tick", "--var", str(w.var)]) in (0, 3)
+    assert built == [w.var.resolve() / "journal" / "events.jsonl"]
