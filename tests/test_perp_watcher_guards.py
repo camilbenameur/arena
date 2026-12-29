@@ -1,4 +1,4 @@
-"""The perp watcher's safety net: the locks and the 24 h loss freeze. No network, no model."""
+"""The perp watcher's safety net: the locks, the 24 h loss freeze and the margin close-out. No network, no model."""
 
 from __future__ import annotations
 
@@ -80,3 +80,36 @@ def test_the_same_loss_does_not_freeze_the_portfolio_again_when_its_freeze_ends(
     for ts in (T0 + 420, T0 + 720, T0 + 1020):
         _tick(w, ts, _at(96))
     assert [p["until_ts"] for p in _payloads(w, "portfolio_frozen")] == [T0 + 720]
+
+
+# ---------------------------------------------------------------------- the margin close-out
+
+
+@pytest.mark.parametrize("crash", [False, True])
+def test_a_margin_closeout_gets_one_freeze_and_one_panic_alert_even_after_a_crash(tmp_path, monkeypatch, crash):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    _hold(w, 2_500_000)
+    write = w.w.sim.append_event
+
+    def dies(type_, payload, ts):
+        if type_ == "portfolio_frozen":
+            raise KeyboardInterrupt
+        return write(type_, payload, ts)
+
+    if crash:  # the process dies right after the close-out, before its freeze and its alert
+        with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
+            m.setattr(w.w.sim, "append_event", dies)
+            _tick(w, T0 + 420, _at(45))
+        assert _payloads(w, "portfolio_frozen") == []
+        _tick(w, T0 + 720)
+    else:
+        _tick(w, T0 + 420, _at(45))
+    (closed,) = _payloads(w, "margin_closeout")
+    freeze = {
+        "portfolio": B.RANDOM, "reason": "margin_closeout", "minute": closed["minute"],
+        "until_ts": closed["minute"] + POLICY.freeze_duration_s,
+    }  # fmt: skip
+    assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == ["panic"]
+    _tick(w, T0 + 1020)
+    assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == ["panic"]
