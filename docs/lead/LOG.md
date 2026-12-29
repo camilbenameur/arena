@@ -264,3 +264,9 @@ The owner approved acting on the axis 10 and 11 findings. Three changes, code on
   - 2027-11-28: the main decision.
   - 2028-11-27: final.
 - **Verification:** two adversarial passes. The first found the alarms too tight, the brake null too narrow, brakes detected from free text, the carry threshold calibrated on the wrong series, and some rules not coded. All were fixed and re-verified.
+
+## 2026-12-29: `history` tool in decimal units
+
+**What changes.** The `history` tool of the derivatives agents returned fills in the ledger's integers (`qty` in 1e-8, `price_uusd` in millionths of a dollar), while every other tool gives decimal text. A fill now reads `"qty": "0.00294", "price_usd": "68000"`.
+
+**Who reads it.** The solo AIs and the councils, Trend Council 1x included. The axis 12 preregistration freezes the engine, the council files and the policy: none of them changes, nor does any rule, prompt or parameter. The new units apply from the merge of this entry; earlier replies stay in the journal as they were.
