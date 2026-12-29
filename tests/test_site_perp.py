@@ -613,6 +613,16 @@ def test_news_announcement_with_several_versions_shows_the_last(site_news):
     assert "resolved" in t and "investigating" not in t
 
 
+def test_news_an_unlisted_announcement_is_not_said_delisted():
+    """`unlisted`: Kraken no longer announces it for the derivatives. "Delisted" would mean a contract withdrawn."""
+    from arena.site.render_perp import _announcement
+
+    a = {"kind": "incident", "status": "unlisted", "impact": "none", "title": "Orders rejected", "url": "",
+         "update_ts": NOW, "starts_ts": None, "ends_ts": None, "instruments": []}  # fmt: skip
+    line = text(_announcement(a))
+    assert "no longer announced" in line and "delist" not in line
+
+
 def test_news_title_escaped_and_non_https_link_discarded(site_news):
     b = _block(read(site_news, "derivatives.html"))
     assert "<script>" not in b and "&lt;script&gt;alert(1)&lt;/script&gt;" in b
