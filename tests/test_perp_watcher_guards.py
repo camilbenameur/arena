@@ -1,12 +1,44 @@
-"""The perp watcher's safety net: the locks. No network, no model."""
+"""The perp watcher's safety net: the locks and the 24 h loss freeze. No network, no model."""
 
 from __future__ import annotations
 
 import fcntl
+from dataclasses import replace
 
 import pytest
 
-from tests.test_perp_watcher import T0, World
+import arena.perp.watcher as W
+from arena.perp import benchmarks as B
+from arena.perp.ledger import replay
+from tests.test_perp_watcher import POLICY, PRICES, T0, World
+
+FX = (1_100_000, 1_100_100)
+XBT = "PF_XBTUSD"
+QUOTE = (70_000_000_000, 70_001_000_000)
+
+
+def _hold(w: World, qty: int, stop: int = 7_000_000_000) -> None:
+    """A long of the random benchmark written directly (not through riskd), with a stop far away by default."""
+    w.w.sim.market_order("big", B.RANDOM, XBT, qty, QUOTE, FX, T0 + 130, marks=PRICES)
+    w.w.sim.set_conditional(B.RANDOM, XBT, "stop", stop, T0 + 130)
+
+
+def _at(percent: int) -> dict[str, int]:
+    return dict(PRICES, PF_XBTUSD=PRICES[XBT] * percent // 100)
+
+
+def _tick(w: World, ts: int, prices: dict[str, int] | None = None) -> W.TickReport:
+    w.advance(ts, prices)
+    return w.w.tick(ts)
+
+
+def _payloads(w: World, type_: str) -> list[dict]:
+    return [e["payload"] for e in w.events(type_) if e["payload"].get("portfolio") == B.RANDOM]
+
+
+def _alerts(w: World, code: str) -> list[str]:
+    return [e["payload"]["level"] for e in w.events("alert") if e["payload"]["code"] == code]
+
 
 # ---------------------------------------------------------------------- the locks
 
@@ -19,3 +51,32 @@ def test_a_tick_does_nothing_while_another_process_holds_a_lock(tmp_path, lock):
         assert w.w.tick(T0 + 120).skipped
         assert w.events() == []
     assert w.w.tick(T0 + 121).skipped is None and w.events("perp_tick")  # released: the tick runs
+
+
+# ---------------------------------------------------------------------- the 24 h loss freeze
+
+
+def test_a_loss_of_five_percent_in_a_day_freezes_the_portfolio_once_and_for_24_hours(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    _hold(w, 2_500_000)
+    _tick(w, T0 + 420, _at(98))  # about -3 %: under the limit
+    assert _payloads(w, "portfolio_frozen") == []
+    _tick(w, T0 + 720, _at(96))  # about -6.5 %
+    _tick(w, T0 + 1020, _at(96))
+    _tick(w, T0 + 1320, PRICES)  # the loss is recovered: still frozen
+    until = T0 + 720 + POLICY.freeze_duration_s
+    assert _payloads(w, "portfolio_frozen") == [{"portfolio": B.RANDOM, "reason": "daily_loss", "until_ts": until}]
+    acc = replay(w.events())[B.RANDOM]
+    assert acc.frozen_until_ts == until and not acc.halted and XBT in acc.positions
+    assert _alerts(w, "perp_portfolio_frozen") == ["info"]
+
+
+def test_the_same_loss_does_not_freeze_the_portfolio_again_when_its_freeze_ends(tmp_path):
+    w = World(tmp_path)
+    w.w.policy = replace(POLICY, freeze_duration_s=300)
+    w.w.tick(T0 + 120)
+    _hold(w, 2_500_000)
+    for ts in (T0 + 420, T0 + 720, T0 + 1020):
+        _tick(w, ts, _at(96))
+    assert [p["until_ts"] for p in _payloads(w, "portfolio_frozen")] == [T0 + 720]
