@@ -1,5 +1,5 @@
-"""The perp watcher's safety net: the locks, the 24 h loss freeze, the margin close-out
-and the operator's absence. No network, no model."""
+"""The perp watcher's safety net: the locks, the 24 h loss freeze, the margin close-out, the operator's absence and the
+entry point. No network, no model."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import arena.perp.watcher as W
 from arena.ops import dormancy
 from arena.perp import benchmarks as B
 from arena.perp.ledger import replay
-from tests.test_perp_watcher import POLICY, PRICES, T0, World
+from tests.test_perp_watcher import POLICY, PRICES, SPECS, T0, World
 
 DAY = 86_400
 FX = (1_100_000, 1_100_100)
@@ -139,3 +139,50 @@ def test_an_absent_operator_stops_the_entries_after_7_days_and_the_positions_aft
     assert (XBT not in states[B.RANDOM].positions) is flat
     assert _alerts(w, "perp_flattened") == (["action"] if flat else [])
     assert states[B.BASKET].positions and states[B.TREND].positions  # the references are never flattened
+
+
+# ---------------------------------------------------------------------- the entry point
+
+
+@pytest.fixture
+def entry(tmp_path, monkeypatch):
+    """`main` on temporary directories, contract specs from the fixtures; `sent`: the alerts sent out."""
+    sent: list[tuple[str, str]] = []
+    monkeypatch.setenv("ARENA_VAR", str(tmp_path / "spot-var"))
+    monkeypatch.setenv("ARENA_SECRETS", str(tmp_path / "secrets"))
+    monkeypatch.setenv("ARENA_USER_KILL", str(tmp_path / "KILL"))
+    monkeypatch.setattr(W, "load_specs", lambda *a, **k: SPECS)
+    monkeypatch.setattr(W.Notifier, "send", lambda self, level, code, message: sent.append((level, code)))
+    return tmp_path, sent
+
+
+def _main(var) -> int:
+    return W.main(["tick", "--var", str(var)])
+
+
+@pytest.mark.parametrize(("problems", "code"), [([], 0), (["no EUR/USD"], 3)])
+def test_the_exit_code_tells_a_tick_with_problems(entry, monkeypatch, problems, code):
+    monkeypatch.setattr(W.PerpWatcher, "tick", lambda self, now: W.TickReport(now, problems=problems))
+    assert _main(entry[0] / "var-perp") == code and entry[1] == []
+
+
+def test_a_crash_is_sent_journaled_and_raised(entry, monkeypatch):
+    def boom(self, now):
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(W.PerpWatcher, "tick", boom)
+    var = entry[0] / "var-perp"
+    with pytest.raises(RuntimeError, match="disk full"):
+        _main(var)
+    assert entry[1] == [("panic", "perp_watcher_crash")]
+    (alert,) = W.CachedJournal(var / "journal" / "events.jsonl").events()
+    assert alert["type"] == "alert" and alert["payload"] == {
+        "level": "panic", "code": "perp_watcher_crash", "message": "RuntimeError: disk full",
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("sub", ["", "perp"])
+def test_the_state_directory_of_the_spot_league_is_refused(entry, monkeypatch, sub):
+    monkeypatch.setattr(W.PerpWatcher, "tick", lambda self, now: pytest.fail("the tick must not run"))
+    assert _main(entry[0] / "spot-var" / sub) == 2
+    assert not (entry[0] / "spot-var").exists()  # nothing written there
