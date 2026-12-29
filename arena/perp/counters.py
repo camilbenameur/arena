@@ -4,7 +4,8 @@
 - `orders_last_minute`: fills of reason `intent` in the last 60 s, all portfolios;
 - `fees_month_ueur`: fees of every kind in the calendar month (forced exits and close-outs included);
 - equity references from `perp_equity` measures (written every watcher tick): the month start, 24 h ago and
-  the peak. A portfolio younger than 24 h uses its capital as the 24 h reference.
+  the peak. A portfolio younger than 24 h uses its capital as the 24 h reference. The peak starts at the capital
+  and restarts from the last measure when the operator lifts a halt, as in the spot league (arena/cycle.py).
 """
 
 from __future__ import annotations
@@ -29,7 +30,8 @@ def counters_for(events: Iterable[Mapping[str, Any]], portfolio: str, now_ts: in
     opens: list[tuple[int, str]] = []
     orders_minute = 0
     fees_month = 0
-    peak = None
+    peak = last_eq = 0
+    halted = False
     month_start_eq = None
     ago_eq = None
     qty: dict[str, int] = {}
@@ -38,7 +40,13 @@ def counters_for(events: Iterable[Mapping[str, Any]], portfolio: str, now_ts: in
         if ts > now_ts:
             continue
         if t == "portfolio_opened" and p["portfolio"] == portfolio:
-            capital = p["capital_ueur"]
+            capital = peak = last_eq = p["capital_ueur"]
+        elif t == "portfolio_halted" and p["portfolio"] == portfolio:
+            halted = True
+        elif t == "portfolio_resumed" and p["portfolio"] == portfolio:
+            if halted:
+                peak = last_eq  # a halt lifted by the operator: the peak restarts from the flat equity
+            halted = False
         elif t == "perp_fill":
             if p["reason"] == "intent" and now_ts - 60 < ts <= now_ts:
                 orders_minute += 1
@@ -52,8 +60,8 @@ def counters_for(events: Iterable[Mapping[str, Any]], portfolio: str, now_ts: in
             if ts >= month0:
                 fees_month += p["fee_ueur"]
         elif t == "perp_equity" and p["portfolio"] == portfolio:
-            eq = p["equity_ueur"]
-            peak = eq if peak is None else max(peak, eq)
+            eq = last_eq = p["equity_ueur"]
+            peak = max(peak, eq)
             if ts < month0:
                 month_start_eq = eq  # the last measure before the month: the month-start equity
             if ts <= now_ts - DAY_S:
@@ -62,7 +70,7 @@ def counters_for(events: Iterable[Mapping[str, Any]], portfolio: str, now_ts: in
     return PerpCounters(
         equity_month_start_ueur=month_start_eq if month_start_eq is not None else cap,
         equity_24h_ago_ueur=ago_eq if ago_eq is not None else cap,
-        equity_peak_ueur=max(peak or 0, cap),
+        equity_peak_ueur=peak,
         opens_24h=sum(1 for ts, _ in opens if ts > now_ts - DAY_S),
         orders_last_minute=orders_minute,
         last_open_ts={i: max(ts for ts, j in opens if j == i) for i in {j for _, j in opens}},
