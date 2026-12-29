@@ -1586,19 +1586,20 @@ class PerpWatcher:
         acc = self.sim.states()[B.TREND]
         eq = equity_ueur(acc, marks, *fx)
         ok = True
+        for inst, pos in sorted(acc.positions.items()):
+            if pos.stop_uusd is None:  # an earlier tick was cut between the fill and its stop
+                try:
+                    self._set_trend_stop(inst, pos.qty, pos.entry_uusd, now_ts)
+                except PerpLedgerError as exc:
+                    rep.problems.append(f"{B.TREND} {inst} stop: {exc}")
+                    ok = False
         for n, (inst, qty, entry) in enumerate(B.trend_orders(acc, eq, signals, marks, fx[0], self.specs)):
             try:
                 self.sim.market_order(
                     f"{B.TREND}:{day}:{n}:{inst}", B.TREND, inst, qty, quotes[inst], fx, now_ts, marks=marks
                 )
                 if entry:
-                    fill_px = quotes[inst][1] if qty > 0 else quotes[inst][0]
-                    tick = self.specs[inst].tick_uusd
-                    if qty > 0:
-                        stop = max(fill_px * (BP - B.TREND_STOP_BP) // BP // tick * tick, tick)
-                    else:
-                        stop = -(-fill_px * (BP + B.TREND_STOP_BP) // BP // tick) * tick
-                    self.sim.set_conditional(B.TREND, inst, "stop", stop, now_ts)
+                    self._set_trend_stop(inst, qty, quotes[inst][1] if qty > 0 else quotes[inst][0], now_ts)
             except PerpLedgerError as exc:
                 rep.problems.append(f"{B.TREND} {inst}: {exc}")
                 ok = False
@@ -1607,6 +1608,15 @@ class PerpWatcher:
                 "perp_benchmark_done", {"benchmark": B.TREND, "period": day, "signals": signals}, now_ts
             )
         return ok
+
+    def _set_trend_stop(self, inst: str, qty: int, price_uusd: int, now_ts: int) -> None:
+        """The 10 % stop of a trend position (`qty` signed) entered at `price_uusd`."""
+        tick = self.specs[inst].tick_uusd
+        if qty > 0:
+            stop = max(price_uusd * (BP - B.TREND_STOP_BP) // BP // tick * tick, tick)
+        else:
+            stop = -(-price_uusd * (BP + B.TREND_STOP_BP) // BP // tick) * tick
+        self.sim.set_conditional(B.TREND, inst, "stop", stop, now_ts)
 
     def _random(
         self,

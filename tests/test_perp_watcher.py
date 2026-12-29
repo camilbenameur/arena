@@ -371,6 +371,30 @@ def test_interrupted_round_is_resumed(tmp_path, monkeypatch):
     assert w.events("perp_round_done")
 
 
+def test_a_trend_position_cut_before_its_stop_gets_it_back(tmp_path, monkeypatch):
+    w = World(tmp_path)
+    real, calls = w.w.sim.set_conditional, []
+
+    def cut(*a, **k):
+        calls.append(a)
+        if len(calls) == 3:
+            raise KeyboardInterrupt  # the process dies between the third fill and its stop
+        return real(*a, **k)
+
+    monkeypatch.setattr(w.w.sim, "set_conditional", cut)
+    with pytest.raises(KeyboardInterrupt):
+        w.w.tick(T0 + 120)
+    monkeypatch.setattr(w.w.sim, "set_conditional", real)
+    before = replay(w.events())[B.TREND].positions
+    [unprotected] = [s for s, p in before.items() if p.stop_uusd is None]
+    w.advance(T0 + 420)
+    w.w.tick(T0 + 420)
+    held = replay(w.events())[B.TREND].positions
+    assert set(held) == set(SYMBOLS) and all(p.stop_uusd is not None for p in held.values())
+    pos, tick = held[unprotected], SPECS[unprotected].tick_uusd
+    assert pos.stop_uusd % tick == 0 and 0 <= pos.entry_uusd * 9 // 10 - pos.stop_uusd < tick
+
+
 def test_reference_orders_are_stamped_now_after_minute_fills(tmp_path):
     """A late scheduled round tick after stop fills of the same tick: the trend's new entries still pass."""
     w = World(tmp_path)
