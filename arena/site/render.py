@@ -1351,7 +1351,7 @@ Positions valued at the last bid.</p></section>
 <ul class="list-simple">
 <li><strong>Simulation.</strong> No rejection, no partial fill, no market impact.</li>
 <li><strong>Constant slippage.</strong> Pessimistic fees, but the slippage depends neither on the size nor on the order book.</li>
-<li><strong>Small sample.</strong> Before {data["min_cycles_stats"]} cycles, almost nothing can be told apart from chance: that is the default verdict.</li>
+<li><strong>Small sample.</strong> Before {data["min_cycles_stats"]} cycles, the verdict is always "Too early to conclude". After that, no model is called different from the basket unless its gap is significant.</li>
 <li><strong>Hash-chained journal.</strong> It proves that nothing was modified after the fact, not that the prices or the decisions were not chosen before being written.</li>
 <li><strong>Rank against chance.</strong> The trajectories replay cycles and wake-ups, but their stops are only checked at the cycles, on the 4 h bars.</li>
 <li><strong>Narrow universe.</strong> 6 cryptos, buys only, short period: nothing that carries over to real money.</li>
