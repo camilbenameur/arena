@@ -462,6 +462,34 @@ def test_a_tick_that_fails_or_is_skipped_is_not_a_killed_one(tmp_path, monkeypat
     assert not next_process(w).tick(T0 + 720).problems and not w.events("alert")
 
 
+def test_the_collector_can_run_while_the_journal_is_loaded(tmp_path, monkeypatch):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    w.advance(T0 + 420)
+    p = next_process(w)
+    free: dict[str, bool] = {}
+    parse, sync = p.journal._parse, p.sim._sync
+
+    def collector_can_run() -> bool:
+        with run_lock(w.var) as got:
+            return got
+
+    def spy_parse(f, strict):
+        if p.journal._offset == 0:
+            free["journal"] = collector_can_run()
+        return parse(f, strict)
+
+    def spy_sync():
+        if p.sim._book.last_seq < 0:
+            free["book"] = collector_can_run()
+        return sync()
+
+    monkeypatch.setattr(p.journal, "_parse", spy_parse)
+    monkeypatch.setattr(p.sim, "_sync", spy_sync)
+    assert p.tick(T0 + 420).skipped is None
+    assert free == {"journal": True, "book": True}
+
+
 def test_a_held_minute_without_data_is_waited_for(tmp_path):
     w = World(tmp_path)
     w.w.tick(T0 + 120)

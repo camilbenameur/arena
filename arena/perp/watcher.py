@@ -352,6 +352,10 @@ class PerpWatcher:
         self._alert_rearmed(self._events(), "action", "perp_tick_killed", f"perp league: {message}", now_ts)
 
     def _locked_tick(self, now_ts: int, tick: int, rep: TickReport) -> None:
+        # the whole journal is read, and the book replayed from it, before the collector's lock is taken: under it,
+        # only what is appended meanwhile is read (a collection that finds the lock busy is lost)
+        self._events()
+        self.sim.states()
         with _try_lock(self.var / "collect.lock") as collector_idle:
             if not collector_idle:
                 rep.skipped = "collector running"
