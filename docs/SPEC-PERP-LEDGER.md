@@ -138,6 +138,7 @@ Application by the ledger (position before the fill: `q`, `e`; change `d` at pri
 - **Only once** per (portfolio, instrument, stamp), and always in increasing stamp order.
 - A later fill can no longer fall within an already settled hour.
 - Settlement may be late: `qty_seconds` comes from the history, not from the position at the time of settlement.
+- **EUR/USD:** the latest quote of the 30 minutes before H. If there is none (collections lost), the stamp is settled 3 hours later with the first quote after H: quotes are never backfilled, and a stamp left waiting would block every later one.
 
 ### `funding_missing`
 

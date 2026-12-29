@@ -87,15 +87,19 @@ class World:
             for m in range(start, end, 60):
                 self.candle(s, m, p)
 
-    def snapshot(self, ts: int, prices: dict[str, int] | None = None, rate: int = 10_000_000) -> None:
+    def snapshot(
+        self,
+        ts: int,
+        prices: dict[str, int] | None = None,
+        rate: int = 10_000_000,
+        fx_bid: int = FX.bid_uusd_per_eur,
+    ) -> None:
         pr = prices or self.prices
         tickers = tuple(
             PerpTicker(s, ts, p, p + SPECS[s].tick_uusd, p, p, p, 1, 1, rate, rate, 0, False, False)
             for s, p in pr.items()
         )
-        self.store.tickers().add(
-            [TickerSnapshot(ts, tickers, FxQuote(ts, FX.bid_uusd_per_eur, FX.ask_uusd_per_eur))]
-        )
+        self.store.tickers().add([TickerSnapshot(ts, tickers, FxQuote(ts, fx_bid, fx_bid + 100))])
 
     def funding(self, stamp: int, nusd: int = 700_000) -> None:
         for s in SYMBOLS:
@@ -181,6 +185,57 @@ def test_funding_settled_pending_then_missing(tmp_path):
     w.w.tick(T0 + 7200 + 3 * 3600 + 120)
     missing = {e["payload"]["stamp"] for e in w.events("funding_missing")}
     assert T0 + 7200 in missing
+
+
+def settled_fx(w: World) -> dict[int, set[int]]:
+    """The EUR/USD bid each funding stamp was settled with."""
+    out: dict[int, set[int]] = {}
+    for e in w.events("funding"):
+        out.setdefault(e["payload"]["stamp"], set()).add(e["payload"]["fx_bid"])
+    return out
+
+
+def test_funding_after_a_eurusd_hole_is_settled_with_the_first_quote_after_the_stamp(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    h1, h2, h3 = (T0 + k * 3600 for k in (1, 2, 3))
+    now = T0 + 4 * 3600 + 120  # no collection since T0; the candles and the rates came back, no quote did
+    w.minutes(T0, now - 60)
+    for h in (h1, h2, h3):
+        w.funding(h)
+    rep = w.w.tick(now)
+    assert w.events("perp_tick")[-1]["payload"]["pending_funding"] == [h1, h2, h3]
+    assert f"funding {h1}: no EUR/USD, kept pending" in rep.problems and not w.events("funding")
+    w.minutes(now - 60, now + 240)
+    w.snapshot(now + 300, fx_bid=1_200_000)
+    rep = w.w.tick(now + 300)
+    assert settled_fx(w) == {h1: {1_200_000}}, rep.problems  # 3 h old: no longer waited for
+    assert w.events("perp_tick")[-1]["payload"]["pending_funding"] == [h2, h3]
+    assert any(n.startswith(f"funding {h1}: no EUR/USD") for n in rep.notes)
+    assert not w.events("funding_missing")
+
+
+def test_funding_pending_for_days_is_settled_with_the_quotes_of_its_time(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    now = T0 + 3 * 86_400 + 420
+    stamps = [T0 + k * 3600 for k in (1, 2, 3)]
+    for k, h in enumerate(stamps):  # the first stamp has no quote before it, the next ones do
+        w.funding(h)
+        w.snapshot(h + 60, fx_bid=1_200_000 + k * 1000)
+        w.snapshot(h + 3000, fx_bid=1_210_000 + k * 1000)
+    w.minutes(now - 600, now - 60)
+    w.snapshot(now - 300)
+    w.snapshot(now)
+    last_minute = (now - 600) // 60 * 60
+    w.w._append(  # a league that went on for days behind a blocked stamp
+        "perp_tick", {"tick": now - 600, "last_minute": last_minute, "pending_funding": stamps}, now - 600
+    )
+    rep = w.w.tick(now)
+    assert settled_fx(w) == {stamps[0]: {1_200_000}, stamps[1]: {1_210_000}, stamps[2]: {1_211_000}}, (
+        rep.problems
+    )
+    assert w.events("perp_tick")[-1]["payload"]["pending_funding"] == []
 
 
 def test_kill_switch_flattens_the_random_benchmark_only(tmp_path):

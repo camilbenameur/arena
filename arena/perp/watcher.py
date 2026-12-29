@@ -12,7 +12,8 @@ Run every 5 minutes by `arena-perp-watcher.timer`, after the collector. One tick
    `MINUTE_PATIENCE_S` (then it is processed with the last known marks and recorded as incomplete). Long
    catch-ups write checkpoints; they are capped at 7 days (older holes are reported);
 4. hourly funding: each stamp is settled when Kraken has published it and EUR/USD is known; recorded as
-   missing when the rate is still absent 3 hours later; otherwise kept pending, in order;
+   missing when the rate is still absent 3 hours later; settled with the first EUR/USD after it when none came
+   in the 30 minutes before it (snapshots are never backfilled); otherwise kept pending, in order;
 5. the market view must be fresh (`VIEW_MAX_AGE_S`); otherwise no equity, no control, no round, and an alert
    (except the kill switch and dormancy, which flatten with the last known quotes);
 6. every portfolio: `perp_equity`; the deciding portfolios (the random benchmark, the LLMs later): halt
@@ -305,6 +306,14 @@ class PerpWatcher:
             i -= 1
         return None
 
+    @staticmethod
+    def _fx_after(snaps: list[Any], ts_list: list[int], ts: int) -> tuple[int, tuple[int, int]] | None:
+        """The first EUR/USD after `ts`, whatever its delay: (its time, (bid, ask))."""
+        for snap in snaps[bisect.bisect_right(ts_list, ts) :]:
+            if snap.fx is not None:
+                return snap.ts, (snap.fx.bid_uusd_per_eur, snap.fx.ask_uusd_per_eur)
+        return None
+
     # ------------------------------------------------------------------ the tick
 
     def tick(self, now_ts: int) -> TickReport:
@@ -358,7 +367,10 @@ class PerpWatcher:
         self._journal_news(now_ts, rep)
         view = market_view(self.store, self.symbols, now_ts)
         fresh = self._is_fresh(view, now_ts)
-        snaps = self.store.tickers().load((last_minute or now_ts) - 86_400, now_ts + 1)
+        snaps_from = (last_minute or now_ts) - 86_400
+        if pending:  # a stamp can have waited for days: it is settled with the EUR/USD of its time
+            snaps_from = min(snaps_from, min(pending) - FX_MAX_AGE_S)
+        snaps = self.store.tickers().load(snaps_from, now_ts + 1)
         snap_ts = [s.ts for s in snaps]
         last_minute, pending = self._process_minutes(last_minute, now_ts, snaps, snap_ts, pending, rep)
         pending = self._settle_funding(pending, now_ts, snaps, snap_ts, rep)
@@ -793,6 +805,15 @@ class PerpWatcher:
             rates = {s: next(iter(self.store.funding(s).load(stamp, stamp + 1)), None) for s in held}
             fx = self._fx_at(snaps, snap_ts, stamp)
             late = now_ts - stamp >= FUNDING_MISSING_AFTER_S
+            if fx is None and late and any(rates.values()):
+                # no quote will ever come for this stamp: waiting would block every later one
+                after = self._fx_after(snaps, snap_ts, stamp)
+                if after is not None:
+                    fx_ts, fx = after
+                    rep.notes.append(
+                        f"funding {stamp}: no EUR/USD in the {FX_MAX_AGE_S // 60} min before, "
+                        f"settled with the first one after (+{fx_ts - stamp} s)"
+                    )
             if (any(r is None for r in rates.values()) and not late) or (fx is None and any(rates.values())):
                 if fx is None and late and any(rates.values()):
                     rep.problems.append(f"funding {stamp}: no EUR/USD, kept pending")
