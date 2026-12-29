@@ -3,7 +3,8 @@
 Run every 5 minutes by `arena-perp-watcher.timer`, after the collector. One tick:
 
 1. locks: its own, and the collector's (a collection in progress defers the tick); tick id = now // 300 * 300,
-   done once (`perp_tick`);
+   done once (`perp_tick`). A tick killed before its end (time limit of the unit, reboot) leaves its marker
+   `watcher.running` behind: the next one reports it and raises an alert;
 2. the benchmark portfolios are opened at the first tick; the LLM portfolios (config/perp-llm.toml) at their
    first round, all four at the same scheduled round;
 3. closed minutes are processed IN ORDER, as far as the collector has stored them: margin close-out, stops,
@@ -331,20 +332,39 @@ class PerpWatcher:
             if not mine:
                 rep.skipped = "watcher lock busy"
                 return rep
-            with _try_lock(self.var / "collect.lock") as collector_idle:
-                if not collector_idle:
-                    rep.skipped = "collector running"
-                    return rep
-                self._tick_data(now_ts, tick, rep)
-                if rep.skipped:
-                    return rep
-            # the LLM calls run without the collector's lock (the collector keeps collecting meanwhile), still
-            # under the watcher's: no other tick starts before the round is finished
-            if self._deferred is not None:
-                self._llm_phase(**self._deferred, rep=rep)
-            if self._deferred_trend is not None:
-                self._trend_phase(**self._deferred_trend, rep=rep)
+            running = self.var / "watcher.running"
+            self._report_killed_tick(running, now_ts, rep)
+            running.write_text(str(now_ts), encoding="utf-8")
+            try:
+                self._locked_tick(now_ts, tick, rep)
+            finally:  # not reached when the process is killed
+                running.unlink(missing_ok=True)
         return rep
+
+    def _report_killed_tick(self, running: Path, now_ts: int, rep: TickReport) -> None:
+        """A tick killed by a signal runs no `except` and no `finally`: its marker is the only trace of it."""
+        try:
+            started = running.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return
+        message = f"the tick started at {started or '?'} was killed before its end (time limit, memory or reboot)"
+        rep.problems.append(message)
+        self._alert_rearmed(self._events(), "action", "perp_tick_killed", f"perp league: {message}", now_ts)
+
+    def _locked_tick(self, now_ts: int, tick: int, rep: TickReport) -> None:
+        with _try_lock(self.var / "collect.lock") as collector_idle:
+            if not collector_idle:
+                rep.skipped = "collector running"
+                return
+            self._tick_data(now_ts, tick, rep)
+            if rep.skipped:
+                return
+        # the LLM calls run without the collector's lock (the collector keeps collecting meanwhile), still
+        # under the watcher's: no other tick starts before the round is finished
+        if self._deferred is not None:
+            self._llm_phase(**self._deferred, rep=rep)
+        if self._deferred_trend is not None:
+            self._trend_phase(**self._deferred_trend, rep=rep)
 
     def _tick_data(self, now_ts: int, tick: int, rep: TickReport) -> None:
         events = self._events()

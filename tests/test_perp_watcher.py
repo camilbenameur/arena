@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import signal
 from pathlib import Path
 
 import httpx
@@ -10,7 +12,7 @@ import pytest
 from arena.data import RateLimitedHttp
 from arena.paths import Paths
 from arena.perp import benchmarks as B
-from arena.perp.collect import data_root
+from arena.perp.collect import data_root, run_lock
 from arena.perp.config import load_perp_config
 from arena.perp.counters import counters_for
 from arena.perp.kraken_futures import KrakenFuturesClient
@@ -388,6 +390,52 @@ def test_stale_market_view_means_no_round_and_an_alert(tmp_path):
     rep = w.w.tick(T0 + 4 * 3600 + 60)  # no snapshot for 4 hours
     assert not rep.rounds and any("stale" in p for p in rep.problems)
     assert any(e["payload"]["code"] == "perp_data_stale" for e in w.events("alert"))
+
+
+def next_process(w: World) -> PerpWatcher:
+    """The next tick in production is a new process on the same state."""
+    return PerpWatcher(w.var, CFG, POLICY, SPECS, spot_paths=w.spot, round_offset_s=0)
+
+
+def killed_tick(w: World, now: int) -> None:
+    """A tick whose process gets a real SIGTERM, as systemd sends at TimeoutStartSec."""
+    pid = os.fork()
+    if pid == 0:
+        try:
+            p = next_process(w)
+            p._tick_data = lambda *a: os.kill(os.getpid(), signal.SIGTERM)
+            p.tick(now)
+        finally:
+            os._exit(0)
+    assert os.WIFSIGNALED(os.waitpid(pid, 0)[1])
+
+
+def test_a_killed_tick_is_reported_by_the_next_one(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    assert not w.events("alert")
+    killed_tick(w, T0 + 420)
+    w.advance(T0 + 720)
+    rep = next_process(w).tick(T0 + 720)
+    [alert] = [e["payload"] for e in w.events("alert")]
+    assert alert["code"] == "perp_tick_killed" and str(T0 + 420) in alert["message"]
+    assert [p for p in rep.problems if str(T0 + 420) in p]
+    w.advance(T0 + 1020)
+    rep = next_process(w).tick(T0 + 1020)  # it ended normally: nothing more to say
+    assert not rep.problems and len(w.events("alert")) == 1
+
+
+def test_a_tick_that_fails_or_is_skipped_is_not_a_killed_one(tmp_path, monkeypatch):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    p = next_process(w)
+    monkeypatch.setattr(p, "_tick_data", lambda *a: 1 / 0)
+    with pytest.raises(ZeroDivisionError):  # `main` raises its own alert
+        p.tick(T0 + 420)
+    with run_lock(w.var):
+        assert next_process(w).tick(T0 + 420).skipped == "collector running"
+    w.advance(T0 + 720)
+    assert not next_process(w).tick(T0 + 720).problems and not w.events("alert")
 
 
 def test_a_held_minute_without_data_is_waited_for(tmp_path):
