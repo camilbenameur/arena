@@ -921,7 +921,7 @@ def _codes(reasons: list[str]) -> str:
 
 
 def _reason(reason: str) -> str:
-    return {"intent": "order", "stop": "stop hit", "max_holding": "maximum holding", "kill_switch": "circuit breaker", "retired": "archived, positions sold"}.get(
+    return {"intent": "order", "stop": "stop hit", "max_holding": "maximum holding", "kill_switch": "circuit breaker", "dormancy": "operator absent", "retired": "archived, positions sold"}.get(
         reason, reason
     )
 

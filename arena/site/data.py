@@ -90,7 +90,7 @@ RISK_CODES = {
     "SPREAD_ANOMALY": "abnormal bid/ask spread",
     "ORDER_TOO_SMALL": "order below the minimum",
     "NO_SHORT": "short selling not allowed",
-    "KILL_SWITCH": "circuit breaker active",
+    "KILL_SWITCH": "entries blocked (operator absent or kill switch)",  # the verdict does not say which
     "NO_QUOTE": "no quote available",
     "NO_MARK": "no valuation price",
     "NO_EQUITY": "equity unavailable",
@@ -107,8 +107,14 @@ SKIP_REASONS = {
     "frozen": "portfolio frozen",
     "halted": "portfolio halted",
     "kill_switch": "circuit breaker active",
+    "dormancy": "entries blocked, operator absent",
     "api_error": "API error",
 }
+
+
+def _skip_code(p: dict[str, Any]) -> str:
+    """Reason of a `decision_skipped`: the cycle journals the operator's absence as `kill_switch` with a detail."""
+    return "dormancy" if p["reason"] == "kill_switch" and p.get("detail") == "dormancy" else p["reason"]
 
 
 def slug(portfolio: str) -> str:
@@ -273,7 +279,7 @@ def _decisions(
         t, p, ts = e["type"], e["payload"], e["ts"]
         if t == "decision_skipped":
             r = row(p["portfolio"], p["cycle"], ts)
-            r["kind"], r["skip_reason"] = "skipped", p["reason"]
+            r["kind"], r["skip_reason"] = "skipped", _skip_code(p)
         elif t == "decision_received":
             r = row(p["portfolio"], p["cycle"], ts)
             r["ts"] = ts
@@ -506,7 +512,7 @@ def compute(journal_path: Path, config: Config, policy: Policy, now_ts: int | No
             if not p.get("parse_error"):
                 decided[p["portfolio"]] += 1  # an invalid answer is not a decision
         elif t == "decision_skipped":
-            skipped.setdefault(p["portfolio"], Counter())[p["reason"]] += 1
+            skipped.setdefault(p["portfolio"], Counter())[_skip_code(p)] += 1
     intent_owner = {e["payload"]["intent_id"]: e["payload"]["portfolio"] for e in events if e["type"] == "intent"}
     for e in events:
         if e["type"] == "risk_verdict" and not e["payload"]["approved"]:

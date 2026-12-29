@@ -556,6 +556,41 @@ def test_public_version_without_operator_text_with_404(site, tmp_path):
     assert "SIMULATED" in index and "SIMULATED" in page404
 
 
+def test_operator_absence_is_not_worded_as_a_circuit_breaker(tmp_path):
+    """Dormancy is journaled as reason `kill_switch` with detail "dormancy": the site names the real cause."""
+    from arena.site.data import RISK_CODES
+    from arena.site.perp import CODES, FILL_REASONS
+    from arena.site.render import _reason
+
+    j = synthetic_journal(tmp_path / "events.jsonl")
+    c = T0 + N_CYCLES * CYCLE_S
+    with mock.patch("arena.journal.os.fsync"):
+        j.append("cycle_started", {"cycle": c}, c)
+        for pf, detail in ((LLMS[0], "dormancy"), (LLMS[1], "circuit-breaker")):
+            j.append("decision_skipped", {"portfolio": pf, "cycle": c, "reason": "kill_switch", "detail": detail}, c + 300)
+        j.append("cycle_completed", {"cycle": c}, c + 310)
+    cfg = load_config(ROOT / "config" / "arena.toml")
+    cfg = dataclasses.replace(cfg, benchmarks=dataclasses.replace(cfg.benchmarks, random_paths=20))
+    out = tmp_path / "site"
+    build(j.path, out, config=cfg, policy=load_policy(ROOT / "config" / "policy.toml"), now_ts=c + 3_600)
+
+    summary = json.loads((out / "data" / "summary.json").read_text(encoding="utf-8"))
+    skipped = {p["id"]: p["skipped"] for p in summary["portfolios"]}
+    assert skipped[LLMS[0]] == {"no_key": N_CYCLES, "dormancy": 1}
+    assert skipped[LLMS[1]] == {"kill_switch": 1}
+    haiku = (out / "model" / "llm-claude-haiku-5-5.html").read_text(encoding="utf-8")
+    assert "operator absent" in haiku and "circuit breaker" not in haiku
+    assert "circuit breaker active" in (out / "model" / "llm-claude-sonnet-5-5.html").read_text(encoding="utf-8")
+    to_do = re.search(r'<p class="to-do warn">.*?</p>', (out / "index.html").read_text(encoding="utf-8")).group(0)
+    assert "operator absent" in to_do
+
+    # Refusal codes and the derivatives fill reason carry no detail: their label covers both causes.
+    for label in (RISK_CODES["KILL_SWITCH"], CODES["KILL_SWITCH"], FILL_REASONS["kill_switch"]):
+        assert "operator absent" in label and "kill switch" in label
+    assert _reason("dormancy") == "operator absent"  # spot forced exits keep the two causes apart
+    assert _reason("kill_switch") == "circuit breaker"
+
+
 def test_configured_model_not_yet_open(site):
     """Fable is in the config but not in this journal: Method counts like the home page and announces it separately."""
     method = read(site, "method.html")

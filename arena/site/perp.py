@@ -173,7 +173,7 @@ FILL_REASONS = {
     "margin_closeout": "margin close-out",
     "max_holding": "maximum holding (7 d)",
     "halt": "drawdown halt",
-    "kill_switch": "circuit breaker",
+    "kill_switch": "operator absent or kill switch",  # the fill does not say which
     "no_stop": "position without stop closed",
     "retired": "council archived, positions closed",
 }
@@ -217,7 +217,7 @@ CODES = {
     "NO_EQUITY": "portfolio value unknown",
     "NO_POSITION": "no position to reduce",
     "NO_FLIP": "flip forbidden (close first)",
-    "KILL_SWITCH": "kill switch active",
+    "KILL_SWITCH": "entries blocked (operator absent or kill switch)",
     "HALTED": "portfolio halted",
     "FROZEN": "portfolio frozen",
     "COUNTERS_MISSING": "risk counters unavailable",
