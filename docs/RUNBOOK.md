@@ -20,6 +20,7 @@ Everything is launched from the repository directory with `uv run arena <command
 
 ## Flattening everything
 `arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) stay invested: they are references, not decision-makers.
+
 The futures league flattens at the next `arena-perp-watcher` tick, not at the command: the AIs, the councils, the engine-only benchmark and the random trader; its basket, trend and carry benchmarks go on. `arena status` shows the spot league only.
 
 ## Confirming presence (dormancy)
