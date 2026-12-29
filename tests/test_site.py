@@ -495,6 +495,18 @@ def test_method_contains_head_hash_and_verify(site):
     assert "c" * 64 in page  # prompt hash
 
 
+def test_the_spot_basket_is_not_said_to_be_held(site):
+    """The maximum holding sells the benchmarks too: the basket is in cash after 7 days (arena/cycle.py)."""
+    for page, told in {
+        "method.html": "sold after 7 d, then in cash",
+        "index.html": "sold after 7 days, then in cash",  # the spot page, when there is no futures league
+        "model/benchmark-basket.html": "sold after 7 days",
+    }.items():
+        text = read(site, page)
+        assert told in text and "then held" not in text and "and held" not in text, page
+    assert "the 6 cryptos for 7 days, then cash" in read(site, "index.html")
+
+
 def test_atomic_rebuild_overwrites_cleanly(site, tmp_path):
     _out, j = site
     cfg = load_config(ROOT / "config" / "arena.toml")
