@@ -269,4 +269,9 @@ The owner approved acting on the axis 10 and 11 findings. Three changes, code on
 
 **What changes.** The `history` tool of the derivatives agents returned fills in the ledger's integers (`qty` in 1e-8, `price_uusd` in millionths of a dollar), while every other tool gives decimal text. A fill now reads `"qty": "0.00294", "price_usd": "68000"`.
 
-**Who reads it.** The solo AIs and the councils, Trend Council 1x included. The axis 12 preregistration freezes the engine, the council files and the policy: none of them changes, nor does any rule, prompt or parameter. The new units apply from the merge of this entry; earlier replies stay in the journal as they were.
+**Who reads it.** The solo AIs and the councils can call it. In the journal, as of 2026-12-29 21:14 UTC:
+- **Trend Council 1x:** offered the tool, no call so far in 282 decisions.
+- **Live solo AIs:** `llm-perp:claude-haiku-5-5` (13 calls, last on 2026-12-28) and `llm-perp:claude-opus-5-5` (16 calls, last on 2026-12-01).
+- **Retired since 2026-11-17:** `council-perp:haiku`, `council-perp:opus` and `llm-perp:claude-fable-5-2` made the other calls.
+
+**What does not change.** The axis 12 preregistration freezes the engine, the council files and the policy: none of them changes, nor does any rule, prompt or parameter. The new units apply from the merge of this entry; earlier replies stay in the journal as they were.
