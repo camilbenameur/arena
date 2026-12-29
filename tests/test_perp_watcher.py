@@ -127,12 +127,12 @@ def test_first_tick_opens_the_league_and_runs_the_rendezvous(tmp_path):
     assert set(states[B.TREND].positions) == set(SYMBOLS)  # rising 20-day closes: long everywhere, with stops
     assert all(p.stop_uusd is not None for p in states[B.TREND].positions.values())
     assert len([e for e in w.events("perp_equity")]) == 4 and w.events("perp_tick")
-    assert w.events("perp_verdict") or not w.events("perp_verdict")  # the random benchmark may do nothing
+    assert not w.events("perp_verdict")  # the references skip riskd, the random benchmark draws nothing at this round
     for name, acc in states.items():
         assert acc.invariant_ok(), name
 
 
-def test_tick_is_idempotent_and_locked(tmp_path):
+def test_tick_is_idempotent(tmp_path):
     w = World(tmp_path)
     w.w.tick(T0 + 120)
     n = len(w.events())
@@ -165,6 +165,13 @@ def test_stop_fills_on_the_minute_and_trend_reenters_next_day(tmp_path):
     ]
     assert len(stops) == 6
     assert set(states[B.BASKET].positions) == set(SYMBOLS)  # the basket is never stopped
+    w.advance(T0 + 4 * 3600 + 120)  # a scheduled round of the same day: no re-entry yet
+    w.w.tick(T0 + 4 * 3600 + 120)
+    assert replay(w.events())[B.TREND].positions == {}
+    w.advance(T0 + 8 * 3600 + 120)  # the first round after 00:00 UTC, the 20-day return is still positive
+    w.w.tick(T0 + 8 * 3600 + 120)
+    again = replay(w.events())[B.TREND].positions
+    assert set(again) == set(SYMBOLS) and all(p.qty > 0 and p.stop_uusd is not None for p in again.values())
 
 
 def test_funding_settled_pending_then_missing(tmp_path):

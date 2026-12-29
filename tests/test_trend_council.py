@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import shutil
 import threading
 from decimal import Decimal
 from pathlib import Path
@@ -407,7 +408,7 @@ def test_the_council_is_not_a_generic_player_and_the_shadow_is_leveraged():
     assert leveraged(BENCH) and leveraged(NAME) and BENCH not in B.ALL
 
 
-def test_the_halted_council_is_skipped_and_the_engine_failure_never_trades(tmp_path):
+def test_the_halted_council_is_skipped(tmp_path):
     w = world(tmp_path, runner=stub_runner())
     bar0(w)
     w.w.sim.append_event("portfolio_halted", {"portfolio": NAME, "reason": "drawdown", "until_ts": 0}, T0 + 130)
@@ -415,6 +416,22 @@ def test_the_halted_council_is_skipped_and_the_engine_failure_never_trades(tmp_p
     w.advance(T0 + 14_400 + 420)
     w.w.tick(T0 + 14_400 + 420)
     assert any(e["payload"]["portfolio"] == NAME and e["payload"]["reason"] == "halted" for e in w.events("perp_llm_skipped"))
+
+
+def test_an_engine_failure_keeps_the_open_positions_and_sends_no_order(tmp_path):
+    w = world(tmp_path, runner=stub_runner())
+    bar0(w)
+    before = {pf: replay(w.events())[pf].positions for pf in (NAME, BENCH)}
+    assert before[NAME] and before[BENCH]
+    shutil.rmtree(w.store.root / "candles" / "trade" / "PF_LTCUSD")  # the next bar cannot be computed
+    n = len(w.events("perp_fill"))
+    w.advance(T0 + 14_400 + 420)
+    rep = w.w.tick(T0 + 14_400 + 420)
+    last = {e["payload"]["portfolio"]: e["payload"]["status"] for e in w.events("trend_engine_target")}
+    assert last == {NAME: "error", BENCH: "error"} and any("trend engine" in p for p in rep.problems)
+    assert [e["payload"]["portfolio"] for e in w.events("perp_fill")[n:] if e["payload"]["portfolio"] in before] == []
+    assert {pf: replay(w.events())[pf].positions for pf in before} == before
+    assert any(e["payload"]["code"] == "perp_trend_engine_failed" for e in w.events("alert"))
 
 
 def test_riskd_refusal_for_size_retries_smaller_in_a_bounded_loop(tmp_path):
