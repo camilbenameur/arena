@@ -863,7 +863,7 @@ class PerpWatcher:
                 acc = self.sim.states()[name]
                 eq = equity_ueur(acc, marks, *fx)
                 c = counters_for(events, name, now_ts)
-                peak = max(c.equity_peak_ueur, acc.capital_ueur, eq)
+                peak = max(c.equity_peak_ueur, eq)
                 pol = self.policy_for(name)
                 if not acc.halted and (peak - eq) * BP >= pol.drawdown_halt_bp * peak:
                     self.sim.flatten(name, now_ts, quotes, fx, "halt")

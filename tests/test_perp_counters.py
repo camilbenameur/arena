@@ -66,3 +66,20 @@ def test_equity_references_are_the_last_measures_before_their_window():
     assert (c.equity_month_start_ueur, c.equity_24h_ago_ueur, c.equity_peak_ueur) == (900, 800, 1_300)
     young = counters_for([_opened(1_000, NOW - 300), _equity(NOW - 200, 950)], P, NOW)  # no reference yet: its capital
     assert (young.equity_month_start_ueur, young.equity_24h_ago_ueur, young.equity_peak_ueur) == (1_000, 1_000, 1_000)
+
+
+def _event(type_: str, ts: int) -> dict:
+    return {"type": type_, "ts": ts, "payload": {"portfolio": P, "reason": "x", "until_ts": 0}}
+
+
+def test_the_peak_restarts_from_the_last_equity_when_a_halt_is_lifted():
+    halted = [_opened(1_000), _equity(NOW - 900, 1_200), _equity(NOW - 600, 330), _event("portfolio_halted", NOW - 600)]
+    assert counters_for(halted, P, NOW).equity_peak_ueur == 1_200
+    resumed = [*halted, _equity(NOW - 300, 320), _event("portfolio_resumed", NOW - 200)]
+    assert counters_for(resumed, P, NOW).equity_peak_ueur == 320  # neither the old peak nor the capital
+    assert counters_for([*resumed, _equity(NOW - 100, 350), _equity(NOW, 340)], P, NOW).equity_peak_ueur == 350
+
+
+def test_lifting_a_mere_freeze_keeps_the_peak():
+    frozen = [_opened(1_000), _equity(NOW - 900, 1_200), _equity(NOW - 600, 330), _event("portfolio_frozen", NOW - 600)]
+    assert counters_for([*frozen, _event("portfolio_resumed", NOW - 200)], P, NOW).equity_peak_ueur == 1_200

@@ -231,7 +231,7 @@ def _freeze_halt(
     if not (_is_int(c.equity_peak_ueur) and _is_int(c.equity_24h_ago_ueur)) or c.equity_24h_ago_ueur <= 0:
         r.add(COUNTERS_MISSING)
         return r
-    peak = max(c.equity_peak_ueur, acc.capital_ueur, equity)
+    peak = max(c.equity_peak_ueur, equity)
     if (peak - equity) * BP >= policy.drawdown_halt_bp * peak:
         r.add(HALTED)
     ago = c.equity_24h_ago_ueur
