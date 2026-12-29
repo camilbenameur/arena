@@ -82,6 +82,34 @@ def test_the_four_models_play_the_rendezvous_together(tmp_path):
     assert len(calls) == 4
 
 
+def test_no_model_is_called_when_the_tick_could_be_killed_during_the_call(tmp_path, monkeypatch):
+    from arena.perp import watcher as W
+
+    calls: list[str] = []
+    w = World(tmp_path, llm=LEAGUE, factory=factory(tmp_path, calls))
+    with monkeypatch.context() as late:
+        late.setattr(W.time, "time", lambda: T0 + 120 + 650)  # 250 s left of the 900 s
+        rep = w.w.tick(T0 + 120)
+    assert calls == [] and any("models not called" in p for p in rep.problems), rep.problems
+    assert [e["payload"]["code"] for e in w.events("alert")] == ["perp_tick_too_slow"]
+    assert not w.events("agent_decision") and not w.events("perp_round_done")
+    w.advance(T0 + 420)
+    rep = w.w.tick(T0 + 420)  # the round is resumed, every model is called once
+    assert rep.rounds == [f"rendezvous:{T0} (resumed)"] and not rep.problems, rep
+    assert sorted(calls) == sorted(m.model for m in LEAGUE.models)
+    assert [e["payload"]["round"] for e in w.events("perp_round_done")] == [T0]
+
+
+def test_the_time_kept_for_the_models_covers_the_unit_and_the_longest_calls():
+    from arena.perp import watcher as W
+    from arena.perp.council import load_councils_league
+
+    unit = Path("ops/systemd/arena-perp-watcher.service").read_text()
+    assert f"TimeoutStartSec={W.UNIT_TIMEOUT_S}\n" in unit
+    councils = [c.member_timeout_s + c.president_timeout_s for c in load_councils_league().councils]
+    assert max([CONFIG.timeout_s, *councils]) < W.MODELS_MIN_LEFT_S
+
+
 def test_wakeups_are_rendezvous_only_until_enabled(tmp_path):
     calls: list[str] = []
     off = dataclasses.replace(LEAGUE, wakeups=False)

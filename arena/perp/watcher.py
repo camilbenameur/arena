@@ -4,7 +4,8 @@ Run every 5 minutes by `arena-perp-watcher.timer`, after the collector. One tick
 
 1. locks: its own, and the collector's (a collection in progress defers the tick); tick id = now // 300 * 300,
    done once (`perp_tick`). A tick killed before its end (time limit of the unit, reboot) leaves its marker
-   `watcher.running` behind: the next one reports it and raises an alert;
+   `watcher.running` behind: the next one reports it and raises an alert. No model is called less than
+   `MODELS_MIN_LEFT_S` before that time limit;
 2. the benchmark portfolios are opened at the first tick; the LLM portfolios (config/perp-llm.toml) at their
    first round, all four at the same scheduled round;
 3. closed minutes are processed IN ORDER, as far as the collector has stored them: margin close-out, stops,
@@ -93,6 +94,10 @@ from arena.perp.store import PerpDataStore
 from arena.perp.types import InstrumentSpec
 
 TICK_S = 300
+UNIT_TIMEOUT_S = 900  # TimeoutStartSec of ops/systemd/arena-perp-watcher.service: the tick is killed there
+# Less left than this: no model is called (a kill would lose the decisions paid for). The longest calls take 240 s
+# (a model of the league, or the members then the President of the council v4), then the orders are executed.
+MODELS_MIN_LEFT_S = 300
 ROUND_S = 4 * HOUR_S
 # The scheduled rounds fall at 02:00, 06:00, ..., 22:00 UTC: two hours away from the spot cycles (HH:05 every 4 h
 # from 00:05), so the two leagues' model calls never run at the same time.
@@ -321,10 +326,10 @@ class PerpWatcher:
         tick = now_ts // TICK_S * TICK_S
         rep = TickReport(tick)
         # `now_ts` on the monotonic clock (the deadline of the council v4's calls). `now_ts` is read when the process
-        # starts: the time spent since (imports, configs) is the lag, counted when it is plausible (under a tick;
-        # a test's synthetic clock is not)
+        # starts: the time spent since (imports, configs) is the lag, counted when it is plausible (under the time
+        # limit of the unit; a test's synthetic clock is not)
         lag = time.time() - now_ts
-        self._tick_lag_s = lag if 0 <= lag < TICK_S else 0.0
+        self._tick_lag_s = lag if 0 <= lag < UNIT_TIMEOUT_S else 0.0
         self._tick_t0 = time.monotonic() - self._tick_lag_s
         self._deferred: dict[str, Any] | None = None
         self._deferred_trend = None
@@ -365,10 +370,22 @@ class PerpWatcher:
                 return
         # the LLM calls run without the collector's lock (the collector keeps collecting meanwhile), still
         # under the watcher's: no other tick starts before the round is finished
-        if self._deferred is not None:
+        if self._deferred is not None and self._time_for_models("LLM round", now_ts, rep):
             self._llm_phase(**self._deferred, rep=rep)
-        if self._deferred_trend is not None:
-            self._trend_phase(**self._deferred_trend, rep=rep)
+        trend = self._deferred_trend  # without its veto, the council v4 calls no model
+        if trend is not None and (not trend["veto_allowed"] or self._time_for_models("council v4", now_ts, rep)):
+            self._trend_phase(**trend, rep=rep)
+
+    def _time_for_models(self, what: str, now_ts: int, rep: TickReport) -> bool:
+        """False when the unit could be killed during the calls. The next tick plays instead: the LLM round stays open
+        (resumed within ROUND_LATE_S), and the round of the council v4 is still due."""
+        left = UNIT_TIMEOUT_S - (time.monotonic() - self._tick_t0)
+        if left >= MODELS_MIN_LEFT_S:
+            return True
+        message = f"{what}: models not called, {left:.0f} s before the time limit of the tick; put off to the next one"
+        rep.problems.append(message)
+        self._alert_rearmed(self._events(), "action", "perp_tick_too_slow", f"perp league: {message}", now_ts)
+        return False
 
     def _tick_data(self, now_ts: int, tick: int, rep: TickReport) -> None:
         events = self._events()
