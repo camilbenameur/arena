@@ -713,7 +713,10 @@ def test_the_round_line_says_no_brake_when_the_council_decided_and_engine_alone_
     assert "the engine alone (the council did not decide)" in res.decision["justification"]
 
 
-def test_a_resumed_council_plays_again_and_halts_only_on_a_new_fall(tmp_path, monkeypatch):
+@pytest.mark.parametrize("during", [None, "_kill_and_dormancy", "write_equity"])
+def test_a_resumed_council_plays_again_and_halts_only_on_a_new_fall(tmp_path, monkeypatch, during):
+    """`during`: the operator resumes while the next tick runs, just before this step of its controls (None:
+    between two ticks). The tick keeps the time of its start."""
     from arena.perp import council as C
 
     def halts():
@@ -733,11 +736,29 @@ def test_a_resumed_council_plays_again_and_halts_only_on_a_new_fall(tmp_path, mo
     qty = 3_000_000
     fall_to(65, T0 + 420)  # about -67 % of the equity: over the 60 % halt
     assert halts() == [420]
-    with monkeypatch.context() as m:
-        m.setattr(C.time, "time", lambda: T0 + 500)
-        assert C.main(["resume", "--portfolio", NAME, "--var", str(w.var)]) == 0
+
+    def resume(ts):
+        with monkeypatch.context() as m:
+            m.setattr(C.time, "time", lambda: ts)
+            assert C.main(["resume", "--portfolio", NAME, "--var", str(w.var)]) == 0
+
     w.advance(T0 + 720, dict(PRICES))
-    w.w.tick(T0 + 720)
+    if during is None:
+        resume(T0 + 500)
+        w.w.tick(T0 + 720)
+    else:
+        owner = w.w.sim if during == "write_equity" else w.w
+        step = getattr(owner, during)
+
+        def resumed_first(*args, **kw):
+            if not w.events("portfolio_resumed"):
+                resume(T0 + 722)
+            return step(*args, **kw)
+
+        with monkeypatch.context() as m:
+            m.setattr(owner, during, resumed_first)
+            w.w.tick(T0 + 720)
+        assert w.events("portfolio_resumed")
     assert halts() == [420]  # not halted again by the same fall
     entry = PerpIntent(intent_id="i", portfolio=NAME, ts=T0 + 720, instrument="PF_ETHUSD", action="open_long",
                        size_bp=5_000, stop_bp=500, horizon_h=168, expected_move_bp=247)  # fmt: skip

@@ -37,8 +37,8 @@ def counters_for(events: Iterable[Mapping[str, Any]], portfolio: str, now_ts: in
     qty: dict[str, int] = {}
     for rec in events:
         t, p, ts = rec["type"], rec["payload"], rec["ts"]
-        if ts > now_ts:
-            continue
+        if ts > now_ts and t not in ("portfolio_halted", "portfolio_resumed"):
+            continue  # a resume counts at once, as in the account: `now_ts` is the start of the tick, minutes ago
         if t == "portfolio_opened" and p["portfolio"] == portfolio:
             capital = peak = last_eq = p["capital_ueur"]
         elif t == "portfolio_halted" and p["portfolio"] == portfolio:
