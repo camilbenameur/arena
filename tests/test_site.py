@@ -507,6 +507,17 @@ def test_the_spot_basket_is_not_said_to_be_held(site):
     assert "the 6 cryptos for 7 days, then cash" in read(site, "index.html")
 
 
+def test_the_60_40_and_e0065_are_said_to_be_sold_after_7_days(site):
+    """The same rule: in the live season both were sold after 7 days and are in cash most of the time."""
+    method = read(site, "method.html")
+    assert "The BTC is sold after 7 d too, then all in cash until the next month." in method
+    assert "recomposed every 10 days, and sold after 7 d too." in method
+    assert "The bitcoin is sold after 7 days" in read(site, "model/benchmark-6040.html")
+    assert "sold after 7 days" in read(site, "model/benchmark-e0065.html")
+    index = read(site, "index.html")
+    assert "60% bitcoin for 7 days a month, then cash" in index and "60% bitcoin, 40% euros" not in index
+
+
 def test_atomic_rebuild_overwrites_cleanly(site, tmp_path):
     _out, j = site
     cfg = load_config(ROOT / "config" / "arena.toml")

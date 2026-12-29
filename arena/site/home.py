@@ -102,7 +102,7 @@ SUB_BENCHMARKS = {
     "benchmark-perp:trend": "no AI · follows the 20-day trend",
     "benchmark-perp:random": "no AI · decides at random",
     "benchmark:basket": "no AI · the 6 cryptos for 7 days, then cash",
-    "benchmark:6040": "no AI · 60% bitcoin, 40% euros",
+    "benchmark:6040": "no AI · 60% bitcoin for 7 days a month, then cash",
     "benchmark:e0065": "no AI · fixed rule on buying pressure",
     "benchmark:random": "no AI · decides at random",
 }

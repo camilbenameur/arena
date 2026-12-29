@@ -1309,8 +1309,8 @@ Every {duration(m["interval_s"])}: decision, risk check, simulated execution. Bu
 <section aria-labelledby="m-benchmarks"><h2 id="m-benchmarks">The benchmarks</h2>
 <dl class="rules">
 <div><dt>Basket</dt><dd>1/6 in each pair at the first cycle, sold after {duration(policy_max_holding(m))}, then in cash: the maximum holding applies to every portfolio, the benchmarks included.</dd></div>
-<div><dt>60/40</dt><dd>60% in BTC, 40% in cash, rebalanced every month.</dd></div>
-<div><dt>E0065 (adapted)</dt><dd>Fixed rule on buying pressure (share of buys at the market price, Binance daily candles): L = {m["e0065"]["L"]}, k = {m["e0065"]["k"]}, H = {m["e0065"]["H"]}, recomposed every {m["e0065"]["H"]} days.</dd></div>
+<div><dt>60/40</dt><dd>60% in BTC, 40% in cash at the first cycle, then at the start of each month. The BTC is sold after {duration(policy_max_holding(m))} too, then all in cash until the next month.</dd></div>
+<div><dt>E0065 (adapted)</dt><dd>Fixed rule on buying pressure (share of buys at the market price, Binance daily candles): L = {m["e0065"]["L"]}, k = {m["e0065"]["k"]}, H = {m["e0065"]["H"]}, recomposed every {m["e0065"]["H"]} days, and sold after {duration(policy_max_holding(m))} too.</dd></div>
 <div><dt>Random</dt><dd>0 to 2 randomly drawn actions per cycle, same risk rules. {_group(m["n_paths"])} trajectories of this kind, replayed on the same prices, give the rank /100 of each portfolio.</dd></div>
 </dl></section>
 
