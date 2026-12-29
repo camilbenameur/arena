@@ -324,7 +324,8 @@ def contract_items(
 
 
 def item_key(item: Mapping[str, Any]) -> str:
-    """An item is written (and journaled) once per status: a new status is a new version."""
+    """An unchanged item is written (and journaled) once: a new status is a new version. When a former status
+    comes back, `collect_news` adds `@<its time>` to this key."""
     return f"{item['source']}:{item['id']}:{item['status']}:{item.get('state', '')}"
 
 
@@ -369,6 +370,15 @@ def _last_statuses(keys: Sequence[str]) -> dict[str, str]:
     return out
 
 
+def _is_back(item: Mapping[str, Any], root: Path) -> bool:
+    """Whether a former status is the current one again. The status page sometimes serves an old copy of an
+    announcement: only a later update counts, except from or to `unlisted`, which is not one of its statuses."""
+    if item["source"] != SOURCE_STATUS or item["status"] == "unlisted":
+        return True
+    last = _last_version(root, item["id"])
+    return last.get("status") == "unlisted" or (item["updated_ts"] or 0) > (last.get("updated_ts") or 0)
+
+
 def collect_news(
     cfg: NewsConfig,
     get_json: Callable[[str], Any],
@@ -377,8 +387,8 @@ def collect_news(
     now_ts: int,
     instruments: Sequence[str],
 ) -> dict[str, int]:
-    """One collection: fetches, archives each raw payload under its sha256 (`root/raw/<2>/<sha>.json`), and appends the NEW items (a key not
-    written recently) to `root/items/<YYYY-MM>.jsonl`. `state` (the collector's) keeps the open announcements, the
+    """One collection: fetches, archives each raw payload under its sha256 (`root/raw/<2>/<sha>.json`), and appends the NEW items (a status
+    other than the last one written) to `root/items/<YYYY-MM>.jsonl`. `state` (the collector's) keeps the open announcements, the
     contracts' states and the recent keys. An announcement that leaves the open lists is looked up in the full
     lists until its final status is there (they can be late), then closed as `unlisted` after `CLOSE_TRIES`
     collections. Raises on a source error (the collector records it; nothing is written)."""
@@ -427,6 +437,7 @@ def collect_news(
                 items.append(it)
                 now_open[it["id"]] = kind
     recent: list[str] = list(state.get("news_keys") or [])
+    seen = {k.partition("@")[0] for k in recent}
     previous_open: dict[str, str] = dict(state.get("news_open") or {})
     closed = {i: s in CLOSED for i, s in _last_statuses(recent).items()}
     # still open for the models, but in no list any more: forgotten when the lookup was not repeated
@@ -457,7 +468,10 @@ def collect_news(
                 if rec
                 else None
             )
-            if it is not None and it["status"] not in CLOSED:  # the full list is late: ask again next time
+            # the full list is late (still open there, or closed only the time before): ask again next time
+            if it is not None and (
+                it["status"] not in CLOSED or (item_key(it) in seen and not _is_back(it, root))
+            ):
                 tries[gid] = (state.get("news_tries") or {}).get(gid, 0) + 1
                 if tries[gid] >= CLOSE_TRIES:
                     del tries[gid]
@@ -476,13 +490,18 @@ def collect_news(
     for it in c_items:
         it["raw_sha256"] = shas["instruments-status"]
     items += c_items
-    seen = set(recent)
+    last = {tuple(k.split(":", 2)[:2]): k.partition("@")[0] for k in recent}
     new = []
     for it in items:
-        k = item_key(it)
-        if k in seen:
+        k = base = item_key(it)
+        if last.get((it["source"], it["id"])) == base:
             continue
-        seen.add(k)
+        if base in seen:  # a former status: back again, or an old copy
+            if not _is_back(it, root):
+                continue
+            k = f"{base}@{now_ts}"
+        seen.add(base)
+        last[(it["source"], it["id"])] = base
         recent.append(k)
         new.append({**it, "key": k, "fetched_ts": now_ts})
     if new:

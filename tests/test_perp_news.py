@@ -197,6 +197,46 @@ def test_an_announcement_forgotten_while_open_is_closed_without_calling_anyone(t
     assert versions(tmp_path)[1:] == [("resolved" if full else "unlisted", FUTURES, False)]
 
 
+def test_a_contract_abnormal_again_is_told_again(tmp_path):
+    k, st = FakeKraken(), {}
+    k.open = []
+    keys = []
+    for n, hot in enumerate((True, True, False, True, False)):
+        row = {"tradeable": "PF_XBTUSD", "experiencingDislocation": hot, "priceDislocationDirection": "X"}
+        k.contracts = {"result": "success", "instrumentStatus": [row]}
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+        items = N.read_items(tmp_path, T0, T0 + 300 * n)
+        keys.append(items[-1]["key"])
+        journal = [{"type": "news_item", "ts": i["fetched_ts"], "payload": i} for i in items]
+        [shown] = N.announcements(journal, CFG, T0 + 300 * n)
+        assert shown["status"] == ("abnormal" if hot else "normal")
+    hot, normal = (
+        "kraken_instruments:PF_XBTUSD:abnormal:dislocation:x",
+        "kraken_instruments:PF_XBTUSD:normal:normal",
+    )
+    assert keys == [hot, hot, normal, f"{hot}@{T0 + 900}", f"{normal}@{T0 + 1200}"]  # each one is journaled
+
+
+def test_a_reopened_incident_is_told_again_but_an_old_copy_is_not(tmp_path):
+    k, st = FakeKraken(), {}
+
+    def collect(n: int, status: str, minute: int, listed: bool = True) -> list[str]:
+        rec = incident(status=status, updated_at=f"2026-11-15T10:{minute:02}:00.000Z")
+        k.open, k.full = [rec] if listed else [], [rec]
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+        return [i["status"] for i in N.read_items(tmp_path, T0, T0 + 300 * n)]
+
+    assert collect(0, "investigating", 5) == ["investigating"]
+    assert collect(1, "identified", 10) == ["investigating", "identified"]
+    assert collect(2, "investigating", 6) == ["investigating", "identified"]  # an old copy
+    assert collect(3, "resolved", 15, listed=False)[2:] == ["resolved"]
+    assert collect(4, "identified", 20)[3:] == ["identified"]  # reopened
+    assert collect(5, "resolved", 15, listed=False)[4:] == []  # the full list still has the first resolution
+    assert collect(6, "resolved", 30, listed=False)[4:] == ["resolved"]
+    assert len({i["key"] for i in N.read_items(tmp_path, T0, T0 + 1800)}) == 5
+    assert collect(7, "resolved", 30, listed=False)[5:] == []
+
+
 def test_a_source_error_writes_nothing(tmp_path):
     def broken(url):
         raise OSError("down")
