@@ -85,6 +85,20 @@ def test_the_same_loss_does_not_freeze_the_portfolio_again_when_its_freeze_ends(
     assert [p["until_ts"] for p in _payloads(w, "portfolio_frozen")] == [T0 + 720]
 
 
+@pytest.mark.parametrize(
+    ("a_day_ago", "percent", "frozen"),
+    [(1_060, 100, True), (950, 96, False)],  # -5.7 % in a day, back at the capital; under the capital, -1.6 % in a day
+)
+def test_the_loss_is_counted_from_the_equity_of_24_hours_ago_not_from_the_capital(tmp_path, a_day_ago, percent, frozen):
+    w = World(tmp_path)
+    w.w.sim.open_portfolio(B.RANDOM, "benchmark", T0 - 2 * DAY)
+    measure = {"portfolio": B.RANDOM, "ts": T0 - DAY, "equity_ueur": a_day_ago * 1_000_000}
+    w.w.sim.append_event("perp_equity", measure, T0 - DAY)
+    _hold(w, 2_500_000)
+    _tick(w, T0 + 420, _at(percent))
+    assert [p["reason"] for p in _payloads(w, "portfolio_frozen")] == (["daily_loss"] if frozen else [])
+
+
 # ---------------------------------------------------------------------- the margin close-out
 
 
