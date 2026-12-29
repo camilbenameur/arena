@@ -3,6 +3,7 @@ their journal, their place in the round dossier and the snapshot, and the call-b
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import json
 from pathlib import Path
@@ -255,6 +256,27 @@ def test_a_reopened_incident_is_told_again_but_an_old_copy_is_not(tmp_path):
     assert collect(6, "resolved", 30, listed=False)[4:] == ["resolved"]
     assert len({i["key"] for i in N.read_items(tmp_path, T0, T0 + 1800)}) == 5
     assert collect(7, "resolved", 30, listed=False)[5:] == []
+
+
+def test_a_collection_killed_before_its_state_is_saved_is_not_forgotten(tmp_path):
+    k, st = FakeKraken(), {}
+
+    def collect(n: int, status: str, minute: int, listed: bool, hot: bool) -> None:
+        k.full = [incident(status=status, updated_at=f"2026-11-15T10:{minute:02}:00.000Z")]
+        k.open = k.full if listed else []
+        row = {"tradeable": "PF_XBTUSD", "experiencingDislocation": hot, "priceDislocationDirection": "X"}
+        k.contracts = {"result": "success", "instrumentStatus": [row]}
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+
+    collect(0, "identified", 5, listed=True, hot=False)
+    collect(1, "resolved", 10, listed=False, hot=False)
+    saved = copy.deepcopy(st)
+    collect(2, "identified", 15, listed=True, hot=True)  # written, then the collector is killed
+    st = saved
+    collect(3, "resolved", 20, listed=False, hot=False)
+    items = N.read_items(tmp_path, T0, T0 + 900)
+    assert [i["status"] for i in items if i["kind"] == "incident"] == ["identified", "resolved"] * 2
+    assert [i["status"] for i in items if i["kind"] == "contract_state"] == ["abnormal", "normal"]
 
 
 def test_a_source_error_writes_nothing(tmp_path):
