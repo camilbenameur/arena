@@ -479,8 +479,9 @@ def collect_news(
             if it is None:
                 it = {
                     "source": SOURCE_STATUS, "id": gid, "kind": kind, "title": "", "published_ts": None,
-                    "updated_ts": None, "starts_ts": None, "ends_ts": None, "instruments": [], "url": "",
+                    "updated_ts": None, "instruments": [], "url": "",
                     **_last_version(root, gid), "status": "unlisted", "impact": "none", "wake": False,
+                    "starts_ts": None, "ends_ts": None,  # its dates no longer announce anything
                 }  # fmt: skip
             if gid in lost:
                 it["wake"] = False  # closed long ago: nothing to react to

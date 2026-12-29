@@ -116,6 +116,7 @@ class FakeKraken:
     def __init__(self):
         self.open = [incident()]
         self.full = [incident(status="resolved", resolved_at="2026-11-15T11:00:00.000Z")]
+        self.maintenances: list[dict] = []
         self.contracts = {"result": "success", "instrumentStatus": []}
         self.urls: list[str] = []
 
@@ -126,7 +127,7 @@ class FakeKraken:
         if url.endswith("incidents.json"):
             return {"incidents": self.full}
         if "scheduled-maintenances" in url:
-            return {"scheduled_maintenances": []}
+            return {"scheduled_maintenances": self.maintenances}
         return self.contracts
 
 
@@ -195,6 +196,25 @@ def test_an_announcement_forgotten_while_open_is_closed_without_calling_anyone(t
     assert N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)["news_items"] == 1
     assert N.collect_news(CFG, k, tmp_path, st, T0 + 600, INSTS)["news_items"] == 0
     assert versions(tmp_path)[1:] == [("resolved" if full else "unlisted", FUTURES, False)]
+
+
+def test_a_withdrawn_maintenance_keeps_its_title_but_not_its_dates(tmp_path):
+    from arena.site.perp import _announcements
+
+    k, st = FakeKraken(), {}
+    k.open = []
+    far = {"scheduled_for": "2027-03-01T14:00:00.000Z", "scheduled_until": "2027-03-01T15:00:00.000Z"}
+    k.maintenances = [incident(status="scheduled", **far)]
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.maintenances = []
+    N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)
+    planned, closed = N.read_items(tmp_path, T0, T0 + 300)
+    assert planned["ends_ts"] > T0 + 90 * 86_400
+    assert (closed["status"], closed["title"]) == ("unlisted", FUTURES)
+    assert closed["starts_ts"] is None and closed["ends_ts"] is None
+    journal = [{"type": "news_item", "ts": i["fetched_ts"], "payload": i} for i in (planned, closed)]
+    assert len(_announcements(journal, T0 + 86_400)) == 1
+    assert _announcements(journal, T0 + 30 * 86_400) == []  # not shown until its former end date
 
 
 def test_a_contract_abnormal_again_is_told_again(tmp_path):
