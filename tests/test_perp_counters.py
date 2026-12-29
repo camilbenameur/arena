@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pytest
+
 from arena.perp.counters import counters_for
 
 DAY = 86_400
@@ -68,8 +70,8 @@ def test_equity_references_are_the_last_measures_before_their_window():
     assert (young.equity_month_start_ueur, young.equity_24h_ago_ueur, young.equity_peak_ueur) == (1_000, 1_000, 1_000)
 
 
-def _event(type_: str, ts: int) -> dict:
-    return {"type": type_, "ts": ts, "payload": {"portfolio": P, "reason": "x", "until_ts": 0}}
+def _event(type_: str, ts: int, portfolio: str = P) -> dict:
+    return {"type": type_, "ts": ts, "payload": {"portfolio": portfolio, "reason": "x", "until_ts": 0}}
 
 
 def test_the_peak_restarts_from_the_last_equity_when_a_halt_is_lifted():
@@ -85,3 +87,30 @@ def test_the_peak_restarts_from_the_last_equity_when_a_halt_is_lifted():
 def test_lifting_a_mere_freeze_keeps_the_peak():
     frozen = [_opened(1_000), _equity(NOW - 900, 1_200), _equity(NOW - 600, 330), _event("portfolio_frozen", NOW - 600)]
     assert counters_for([*frozen, _event("portfolio_resumed", NOW - 200)], P, NOW).equity_peak_ueur == 1_200
+
+
+def test_a_freeze_lifted_after_a_resume_keeps_the_new_peak():
+    events = [
+        _opened(1_000), _equity(NOW - 900, 330), _event("portfolio_halted", NOW - 900), _event("portfolio_resumed", NOW - 800),
+        _equity(NOW - 600, 400), _equity(NOW - 300, 350), _event("portfolio_frozen", NOW - 300), _event("portfolio_resumed", NOW - 200),
+    ]  # fmt: skip
+    assert counters_for(events, P, NOW).equity_peak_ueur == 400
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        [("portfolio_halted", OTHER), ("portfolio_resumed", OTHER)],
+        [("portfolio_halted", P), ("portfolio_resumed", OTHER)],
+        [("portfolio_halted", OTHER), ("portfolio_frozen", P), ("portfolio_resumed", P)],
+    ],
+)
+def test_the_halt_and_the_resume_of_another_portfolio_keep_the_peak(changes):
+    events = [_opened(1_000), _equity(NOW - 900, 1_200), _equity(NOW - 600, 330)]
+    events += [_event(t, NOW - 500, portfolio) for t, portfolio in changes]
+    assert counters_for(events, P, NOW).equity_peak_ueur == 1_200
+
+
+def test_a_halt_lifted_before_any_measure_leaves_the_peak_at_the_capital():
+    events = [_opened(1_000), _event("portfolio_halted", NOW - 500), _event("portfolio_resumed", NOW - 400)]
+    assert counters_for(events, P, NOW).equity_peak_ueur == 1_000
