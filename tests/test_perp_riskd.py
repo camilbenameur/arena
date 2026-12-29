@@ -226,6 +226,7 @@ def test_intent_rules(kw, code):
         ({"counters": replace(COUNTERS, equity_peak_ueur=1_200_000_000)}, R.HALTED),
         ({"counters": replace(COUNTERS, equity_24h_ago_ueur=1_060_000_000)}, R.FROZEN),
         ({"counters": replace(COUNTERS, equity_24h_ago_ueur=0)}, R.COUNTERS_MISSING),
+        ({"counters": replace(COUNTERS, equity_peak_ueur=0)}, R.COUNTERS_MISSING),
         ({"mkt": market(age=601)}, R.DATA_STALE),
         ({"mkt": market(age=-60)}, R.DATA_STALE),  # in the future
         ({"mkt": market(rate=200_000_000)}, R.FUNDING_EXTREME),

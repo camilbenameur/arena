@@ -228,7 +228,8 @@ def _freeze_halt(
         r.add(HALTED)
     if acc.frozen_until_ts > now_ts:
         r.add(FROZEN)
-    if not (_is_int(c.equity_peak_ueur) and _is_int(c.equity_24h_ago_ueur)) or c.equity_24h_ago_ueur <= 0:
+    refs = (c.equity_peak_ueur, c.equity_24h_ago_ueur)
+    if not all(_is_int(v) and v > 0 for v in refs):
         r.add(COUNTERS_MISSING)
         return r
     peak = max(c.equity_peak_ueur, equity)
