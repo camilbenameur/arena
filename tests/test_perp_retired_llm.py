@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import dataclasses
+import importlib.util
+import re
 
 import pytest
 
@@ -120,3 +122,18 @@ def test_a_retired_model_is_skipped_by_every_round_even_if_listed(tmp_path, monk
     assert not payloads(w, "agent_decision", HAIKU) and not payloads(w, "perp_llm_skipped", HAIKU)
     assert not [p for p in payloads(w, "perp_equity", HAIKU) if p["ts"] > T0 + 60]  # no more measure either
     assert payloads(w, "agent_decision", SONNET)
+
+
+def test_the_documented_commands_exist(capsys):
+    from arena.perp import council, retired
+
+    def usage(main) -> str:
+        with pytest.raises(SystemExit):
+            main(["--help"])
+        return capsys.readouterr().out
+
+    commands = re.findall(r"python -m ([\w.]+)(?: (\w+))?", retired.__doc__ + usage(retired.main))
+    assert len(commands) == 3
+    for module, command in commands:
+        assert importlib.util.find_spec(module), module
+        assert not command or f"{{resume,{command}}}" in usage(council.main)
