@@ -362,18 +362,16 @@ def _written(root: Path) -> dict[tuple[str, str], list[dict[str, Any]]]:
 
 def _is_new(item: Mapping[str, Any], versions: Sequence[Mapping[str, Any]]) -> bool:
     """Whether an item is a new version of an announcement, given those already written. The status page sometimes
-    serves an old copy of an announcement: a former status counts only with a later update, except from or to
-    `unlisted`, which is not one of its statuses."""
+    serves an old copy of an announcement: a copy older than the versions written is not a new one, nor is a
+    former status without a later update. `unlisted` is not a copy: the collector closes the announcement itself."""
     if not versions:
         return True
-    last = versions[-1]
-    if item_key(item) == item_key(last):
+    if item_key(item) == item_key(versions[-1]):
         return False
-    if item["source"] != SOURCE_STATUS or "unlisted" in (item["status"], last["status"]):
+    if item["source"] != SOURCE_STATUS or item["status"] == "unlisted":
         return True
-    if all(v["status"] != item["status"] for v in versions):
-        return True
-    return (item["updated_ts"] or 0) > (last["updated_ts"] or 0)
+    updated, known = item["updated_ts"] or 0, max(v["updated_ts"] or 0 for v in versions)
+    return updated > known or (updated == known and all(v["status"] != item["status"] for v in versions))
 
 
 def collect_news(
@@ -465,7 +463,7 @@ def collect_news(
                 if rec
                 else None
             )
-            # the full list is late (still open there, or closed only the time before): ask again next time
+            # the full list is late (still open there, or an older copy): ask again next time
             if it is not None and (
                 it["status"] not in CLOSED or not _is_new(it, written.get((SOURCE_STATUS, gid), []))
             ):
@@ -478,6 +476,7 @@ def collect_news(
                     "source": SOURCE_STATUS, "id": gid, "kind": kind, "title": "", "published_ts": None,
                     "updated_ts": None, "instruments": [], "url": "",
                     **last.get(gid, {}), "status": "unlisted", "impact": "none", "wake": False,
+                    **({"updated_ts": _ts(rec.get("updated_at"))} if rec else {}),  # older copies are not news
                     "starts_ts": None, "ends_ts": None,  # its dates no longer announce anything
                 }  # fmt: skip
             if gid in lost:

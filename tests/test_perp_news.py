@@ -258,6 +258,31 @@ def test_a_reopened_incident_is_told_again_but_an_old_copy_is_not(tmp_path):
     assert collect(7, "resolved", 30, listed=False)[5:] == []
 
 
+def test_an_old_copy_is_not_a_new_version_even_with_a_status_never_written(tmp_path):
+    k, st = FakeKraken(), {}
+
+    def collect(n: int, open_: list, full: list) -> list[tuple[str, bool]]:
+        k.open, k.full = open_, full
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+        return [(i["status"], i["wake"]) for i in N.read_items(tmp_path, T0 + 300 * n, T0 + 300 * n)]
+
+    def at(minute: int, status: str, **kw):
+        return incident(status=status, updated_at=f"2026-11-15T10:{minute:02}:00.000Z", **kw)
+
+    assert collect(0, [at(3, "identified")], []) == [("identified", True)]
+    assert collect(1, [], [at(1, "investigating")]) == []  # the full list is late, on a status never written
+    assert collect(2, [], [at(8, "resolved")]) == [("resolved", True)]
+    assert collect(3, [at(5, "monitoring")], []) == []  # does not reopen the incident
+    assert collect(4, [at(12, "monitoring")], []) == [("monitoring", True)]
+    # moved to a component that does not concern the league, while the open list serves former copies in turn
+    moved = at(20, "monitoring", group="spotgroup1")
+    assert collect(5, [moved], [moved]) == [("unlisted", False)]
+    copies = [at(12, "monitoring"), moved, at(15, "identified"), moved, at(12, "monitoring")]
+    for n, served in enumerate(copies):
+        assert collect(6 + n, [served], [moved]) == []
+    assert collect(11, [at(25, "monitoring")], []) == [("monitoring", True)]  # back for good
+
+
 def test_a_collection_killed_before_its_state_is_saved_is_not_forgotten(tmp_path):
     k, st = FakeKraken(), {}
 
