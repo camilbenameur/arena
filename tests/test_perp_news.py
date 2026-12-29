@@ -145,6 +145,58 @@ def test_the_collector_writes_each_version_once_and_finds_the_final_status(tmp_p
     assert len(raws) < 3 * 4  # content-addressed: unchanged payloads are stored once
 
 
+def versions(root) -> list[tuple[str, str, bool]]:
+    return [(i["status"], i["title"], i["wake"]) for i in N.read_items(root, T0 - 1, T0 + 86_400)]
+
+
+FUTURES = "Futures Trading Engine degraded"
+
+
+def test_a_final_status_the_full_list_gives_late_is_still_written(tmp_path):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.open, k.full = [], [incident()]  # gone from the open list, but the full list still serves the old copy
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)["news_items"] == 0
+    k.full = [incident(status="resolved")]
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 600, INSTS)["news_items"] == 1
+    assert versions(tmp_path) == [("investigating", FUTURES, True), ("resolved", FUTURES, True)]
+    k.urls.clear()
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 900, INSTS)["news_items"] == 0
+    assert not any(u.endswith("/incidents.json") for u in k.urls)  # final: not looked up any more
+
+
+def test_an_incident_moved_to_another_component_is_closed(tmp_path):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.open, k.full = [incident(group="spotgroup1")], [incident()]  # moved, and the full list is late
+    N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)
+    k.full = k.open
+    N.collect_news(CFG, k, tmp_path, st, T0 + 600, INSTS)
+    N.collect_news(CFG, k, tmp_path, st, T0 + 900, INSTS)
+    assert versions(tmp_path) == [("investigating", FUTURES, True), ("unlisted", FUTURES, False)]
+
+
+def test_the_lookup_of_a_final_status_is_bounded(tmp_path):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.open, k.full = [], [incident()]  # the full list never closes it
+    for n in range(1, N.CLOSE_TRIES + 3):
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+    assert versions(tmp_path) == [("investigating", FUTURES, True), ("unlisted", FUTURES, False)]
+    assert sum(u.endswith("/incidents.json") for u in k.urls) == N.CLOSE_TRIES
+
+
+@pytest.mark.parametrize("full", [[], [incident(status="resolved")]])
+def test_an_announcement_forgotten_while_open_is_closed_without_calling_anyone(tmp_path, full):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    st["news_open"] = {}  # what a single, too early lookup left: an open item nobody looks up
+    k.open, k.full = [], full
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)["news_items"] == 1
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 600, INSTS)["news_items"] == 0
+    assert versions(tmp_path)[1:] == [("resolved" if full else "unlisted", FUTURES, False)]
+
+
 def test_a_source_error_writes_nothing(tmp_path):
     def broken(url):
         raise OSError("down")

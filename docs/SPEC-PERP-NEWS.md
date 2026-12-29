@@ -23,7 +23,7 @@ A study of news freshness (three searches) established three things:
    - the Kraken status page (Statuspage API): `incidents/unresolved.json`, `scheduled-maintenances/upcoming.json` and `scheduled-maintenances/active.json`;
    - the state of each contract: `futures.kraken.com/derivatives/api/v3/instruments/status`.
 
-   When an open announcement disappears from the lists, it re-reads `incidents.json` or `scheduled-maintenances.json` to learn its final status. An error from these sources is noted in the collector's report, without touching the market data.
+   When an open announcement disappears from the lists, it re-reads `incidents.json` or `scheduled-maintenances.json` to learn its final status. These full lists can be late: it asks again at each collection until the status is final. After 12 collections (one hour), or as soon as the announcement is absent from them or no longer concerns the league, it is closed as `unlisted`. An error from these sources is noted in the collector's report, without touching the market data.
 2. **The archive.** Each raw response is stored under its hash (`var-perp/data/news/raw/<2>/<sha256>.json`): an unchanged response is stored only once. The normalized items go to `var-perp/data/news/items/<YYYY-MM>.jsonl`, one per **version**: an announcement that changes status yields a new item.
 3. **The journal.** At each tick, the watcher (`watcher`) journals every new item as a `news_item`. Only items collected less than 2 h ago are taken: those of a watcher that was stopped for longer are lost. **The journal is authoritative**: a round reads only the `news_item` events journaled at or before its time.
 4. **The round data** (`round.json`) freezes a `news` block:
