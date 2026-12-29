@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -370,6 +371,9 @@ def main(
 ) -> int:
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request: too chatty
+    # Inherited by the model calls: the CLI would otherwise add the repository's auto memory to the prompt. Set here
+    # because arena/deciders is in the frozen code of the season.
+    os.environ["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     args = build_parser().parse_args(argv)
     paths = Paths.from_env(args.var, args.secrets, args.config, args.policy)
     ts = now() if now else int(time.time())
