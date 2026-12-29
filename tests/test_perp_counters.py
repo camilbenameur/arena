@@ -78,6 +78,8 @@ def test_the_peak_restarts_from_the_last_equity_when_a_halt_is_lifted():
     resumed = [*halted, _equity(NOW - 300, 320), _event("portfolio_resumed", NOW - 200)]
     assert counters_for(resumed, P, NOW).equity_peak_ueur == 320  # neither the old peak nor the capital
     assert counters_for([*resumed, _equity(NOW - 100, 350), _equity(NOW, 340)], P, NOW).equity_peak_ueur == 350
+    during_the_tick = [*halted, _equity(NOW, 320), _event("portfolio_resumed", NOW + 2)]  # `NOW` is the tick's start
+    assert counters_for(during_the_tick, P, NOW).equity_peak_ueur == 320
 
 
 def test_lifting_a_mere_freeze_keeps_the_peak():

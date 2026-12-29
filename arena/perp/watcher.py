@@ -862,7 +862,7 @@ class PerpWatcher:
                         self._alert("panic", "perp_position_without_stop", f"{name} {inst}: closed", now_ts)
                 acc = self.sim.states()[name]
                 eq = equity_ueur(acc, marks, *fx)
-                c = counters_for(events, name, now_ts)
+                c = counters_for(self._events(), name, now_ts)  # read after `acc`: a resume it shows is counted
                 peak = max(c.equity_peak_ueur, eq)
                 pol = self.policy_for(name)
                 if not acc.halted and (peak - eq) * BP >= pol.drawdown_halt_bp * peak:
