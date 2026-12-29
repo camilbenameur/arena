@@ -124,16 +124,28 @@ def test_a_crash_never_loses_the_freeze_nor_the_panic_alert_of_a_margin_closeout
 # ---------------------------------------------------------------------- the operator's absence
 
 
+# The random benchmark here; the AI models in test_perp_llm_league.py, the trend council in test_trend_council.py.
+
+
 @pytest.mark.parametrize(
-    ("absent_s", "blocked", "flat"),
-    [(7 * DAY - 1, False, False), (7 * DAY, True, False), (9 * DAY - 1, True, False), (9 * DAY, True, True)],
-)
-def test_an_absent_operator_stops_the_entries_after_7_days_and_the_positions_after_9(tmp_path, absent_s, blocked, flat):
+    ("absent_s", "acked", "blocked", "flat"),
+    [
+        (7 * DAY - 1, True, False, False), (7 * DAY, True, True, False),
+        (9 * DAY - 1, True, True, False), (9 * DAY, True, True, True),
+        (7 * DAY - 1, False, False, False), (7 * DAY, False, True, False),  # never acked: from the opening of the league
+    ],
+)  # fmt: skip
+def test_an_absent_operator_stops_the_entries_after_7_days_and_the_positions_after_9(
+    tmp_path, absent_s, acked, blocked, flat
+):
     w = World(tmp_path)
+    now = T0 + 4 * 3600 + 120  # a scheduled round where the random benchmark draws two entries
+    if acked:
+        dormancy.write_ack(w.spot, now - absent_s)
+    else:
+        w.w.sim.open_portfolio(B.RANDOM, "benchmark", now - absent_s)
     w.w.tick(T0 + 120)
     _hold(w, 100_000)
-    now = T0 + 4 * 3600 + 120  # a scheduled round where the random benchmark draws two entries
-    dormancy.write_ack(w.spot, now - absent_s)
     rep = _tick(w, now)
     verdicts = _payloads(w, "perp_verdict")
     assert len(verdicts) == 2 and all(("KILL_SWITCH" in v["reasons"]) is blocked for v in verdicts)
@@ -142,6 +154,24 @@ def test_an_absent_operator_stops_the_entries_after_7_days_and_the_positions_aft
     assert (XBT not in states[B.RANDOM].positions) is flat
     assert _alerts(w, "perp_flattened") == (["action"] if flat else [])
     assert states[B.BASKET].positions and states[B.TREND].positions  # the references are never flattened
+
+
+@pytest.mark.parametrize("reason", [None, "kill switch", "dormancy"])
+def test_the_kill_switch_and_the_absence_flatten_even_on_stale_market_data(tmp_path, reason):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    _hold(w, 100_000)
+    now = T0 + 1200  # no snapshot since T0
+    if reason == "kill switch":
+        (w.var / "KILL").touch()
+    elif reason == "dormancy":
+        dormancy.write_ack(w.spot, now - 9 * DAY)
+    rep = w.w.tick(now)
+    assert any("market view missing or stale" in p for p in rep.problems)
+    states = replay(w.events())
+    assert (XBT in states[B.RANDOM].positions) is (reason is None) and states[B.BASKET].positions
+    messages = [e["payload"]["message"] for e in w.events("alert") if e["payload"]["code"] == "perp_flattened"]
+    assert messages == ([] if reason is None else [f"{B.RANDOM}: flattened ({reason})"])
 
 
 # ---------------------------------------------------------------------- the entry point
