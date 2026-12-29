@@ -1,4 +1,5 @@
-"""The perp watcher's safety net: the locks, the 24 h loss freeze and the margin close-out. No network, no model."""
+"""The perp watcher's safety net: the locks, the 24 h loss freeze, the margin close-out
+and the operator's absence. No network, no model."""
 
 from __future__ import annotations
 
@@ -8,10 +9,12 @@ from dataclasses import replace
 import pytest
 
 import arena.perp.watcher as W
+from arena.ops import dormancy
 from arena.perp import benchmarks as B
 from arena.perp.ledger import replay
 from tests.test_perp_watcher import POLICY, PRICES, T0, World
 
+DAY = 86_400
 FX = (1_100_000, 1_100_100)
 XBT = "PF_XBTUSD"
 QUOTE = (70_000_000_000, 70_001_000_000)
@@ -113,3 +116,26 @@ def test_a_margin_closeout_gets_one_freeze_and_one_panic_alert_even_after_a_cras
     assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == ["panic"]
     _tick(w, T0 + 1020)
     assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == ["panic"]
+
+
+# ---------------------------------------------------------------------- the operator's absence
+
+
+@pytest.mark.parametrize(
+    ("absent_s", "blocked", "flat"),
+    [(7 * DAY - 1, False, False), (7 * DAY, True, False), (9 * DAY - 1, True, False), (9 * DAY, True, True)],
+)
+def test_an_absent_operator_stops_the_entries_after_7_days_and_the_positions_after_9(tmp_path, absent_s, blocked, flat):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    _hold(w, 100_000)
+    now = T0 + 4 * 3600 + 120  # a scheduled round where the random benchmark draws two entries
+    dormancy.write_ack(w.spot, now - absent_s)
+    rep = _tick(w, now)
+    verdicts = _payloads(w, "perp_verdict")
+    assert len(verdicts) == 2 and all(("KILL_SWITCH" in v["reasons"]) is blocked for v in verdicts)
+    assert any("dormancy" in n for n in rep.notes) is blocked
+    states = replay(w.events())
+    assert (XBT not in states[B.RANDOM].positions) is flat
+    assert _alerts(w, "perp_flattened") == (["action"] if flat else [])
+    assert states[B.BASKET].positions and states[B.TREND].positions  # the references are never flattened
