@@ -167,6 +167,7 @@ def cmd_resume(a: argparse.Namespace, paths: Paths, clients: cyc.Clients, now: i
         return 2
     j.append("portfolio_resumed", {"portfolio": a.portfolio, "reason": "manual", "until_ts": 0}, now)
     print(f"{a.portfolio} resumed: freeze and halt lifted, its decisions resume at the next cycle.")
+    print("If its loss over 24 h still reaches the freeze limit, that cycle freezes it again for 24 h (docs/RUNBOOK.md).")
     return 0
 
 
