@@ -748,7 +748,8 @@ class PerpWatcher:
         return cursor, sorted(pending)
 
     def _closeout_followups(self, events: list[dict[str, Any]], rep: TickReport) -> None:
-        """Every margin close-out gets its freeze and its alert, exactly once (also after a crash)."""
+        """Every margin close-out gets its alert, then its freeze, which marks it as done: a crash between the two
+        sends the alert again at the next tick instead of losing it."""
         done = {
             (e["payload"]["portfolio"], e["payload"].get("minute"))
             for e in events
@@ -760,6 +761,12 @@ class PerpWatcher:
             p = e["payload"]
             if (p["portfolio"], p["minute"]) in done:
                 continue
+            self._alert(
+                "panic",
+                "perp_margin_closeout",
+                f"{p['portfolio']}: margin close-out at minute {p['minute']}",
+                e["ts"],
+            )
             until = p["minute"] + self.policy_for(p["portfolio"]).freeze_duration_s
             self._append(
                 "portfolio_frozen",
@@ -769,12 +776,6 @@ class PerpWatcher:
                     "minute": p["minute"],
                     "until_ts": until,
                 },
-                e["ts"],
-            )
-            self._alert(
-                "panic",
-                "perp_margin_closeout",
-                f"{p['portfolio']}: margin close-out at minute {p['minute']}",
                 e["ts"],
             )
             rep.notes.append(f"margin close-out {p['portfolio']} {p['minute']}")

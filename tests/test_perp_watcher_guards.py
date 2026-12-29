@@ -88,19 +88,22 @@ def test_the_same_loss_does_not_freeze_the_portfolio_again_when_its_freeze_ends(
 # ---------------------------------------------------------------------- the margin close-out
 
 
-@pytest.mark.parametrize("crash", [False, True])
-def test_a_margin_closeout_gets_one_freeze_and_one_panic_alert_even_after_a_crash(tmp_path, monkeypatch, crash):
+@pytest.mark.parametrize(
+    ("crash", "alerts"),  # `crash`: the process dies when it writes this event of the close-out
+    [(None, ["panic"]), ("alert", ["panic"]), ("portfolio_frozen", ["panic", "panic"])],
+)
+def test_a_crash_never_loses_the_freeze_nor_the_panic_alert_of_a_margin_closeout(tmp_path, monkeypatch, crash, alerts):
     w = World(tmp_path)
     w.w.tick(T0 + 120)
     _hold(w, 2_500_000)
     write = w.w.sim.append_event
 
     def dies(type_, payload, ts):
-        if type_ == "portfolio_frozen":
+        if type_ == crash:
             raise KeyboardInterrupt
         return write(type_, payload, ts)
 
-    if crash:  # the process dies right after the close-out, before its freeze and its alert
+    if crash:
         with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
             m.setattr(w.w.sim, "append_event", dies)
             _tick(w, T0 + 420, _at(45))
@@ -113,9 +116,9 @@ def test_a_margin_closeout_gets_one_freeze_and_one_panic_alert_even_after_a_cras
         "portfolio": B.RANDOM, "reason": "margin_closeout", "minute": closed["minute"],
         "until_ts": closed["minute"] + POLICY.freeze_duration_s,
     }  # fmt: skip
-    assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == ["panic"]
+    assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == alerts
     _tick(w, T0 + 1020)
-    assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == ["panic"]
+    assert _payloads(w, "portfolio_frozen") == [freeze] and _alerts(w, "perp_margin_closeout") == alerts
 
 
 # ---------------------------------------------------------------------- the operator's absence
