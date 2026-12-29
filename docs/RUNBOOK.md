@@ -14,7 +14,7 @@ Everything is launched from the repository directory with `uv run arena <command
 3. Full stop: `systemctl --user disable --now arena-cycle.timer arena-watch.timer`. To restart: `arena unkill`, then `systemctl --user enable --now arena-cycle.timer arena-watch.timer`. (To stop only the watch: see "Watch and wake-ups".)
 
 ## Flattening everything
-`arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) stay invested: they are references, not decision-makers.
+`arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) are not flattened: they are references, not decision-makers. The maximum holding (7 days) still applies to them.
 
 ## Confirming presence (dormancy)
 `arena ack` at least once every 7 days: with no ack for 7 days, no more entries; after 9 days, the LLMs and the random trader are flattened. (With no ack at all, the count starts from the first launch.)
