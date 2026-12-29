@@ -9,6 +9,7 @@ import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import pytest
 
@@ -786,3 +787,19 @@ def test_official_league_one_start_one_scale_and_archives_apart(site):
     arch = read(site, "archives.html")
     assert arch.count('class="archive-group"') >= 1 and arch.count('id="equity-data-') == arch.count('class="archive-group"')
     assert "own scale" in arch and arch.count("Own scale") == 0 and 'href="archives.html"' in home
+
+
+def test_pause_note_says_who_was_blocked_and_who_was_not(tmp_path):
+    """Futures: the reference benchmarks trade through a pause, unlike the spot ones (their buys are refused)."""
+    spot = synthetic_journal(tmp_path / "var" / "journal" / "events.jsonl")
+    perp = F.build(tmp_path / "var-perp" / "journal" / "events.jsonl")
+    config, policy = _cfg()
+    with mock.patch("arena.site.site_pauses.dormancy_pauses", return_value=[[0, 2 * NOW]]):
+        build(spot.path, tmp_path / "site", config=config, policy=policy, now_ts=NOW, perp_journal=perp)
+    for page in ("councils.html", "derivatives.html"):
+        t = text(read(tmp_path / "site", page))
+        assert "League paused, " in t, page
+        assert "The basket, trend and carry benchmarks kept following their rules." in t, page
+        assert "no new position could be opened" not in t, page
+    t = text(read(tmp_path / "site", "spot.html"))
+    assert "League paused, " in t and "no new position could be opened" in t and "kept following" not in t

@@ -457,17 +457,25 @@ def _chart_block(chart: dict[str, Any], *, focus_name: str | None = None, focus:
     )
 
 
-def pause_note(chart: dict[str, Any]) -> str:
-    """Caption of the grey band (site/pauses.py), only when the curve shows a pause."""
+def pause_note(chart: dict[str, Any], *, futures: bool = False) -> str:
+    """Caption of the grey band (site/pauses.py), only when the curve shows a pause. `futures`: a pause blocks the
+    deciding portfolios only, the reference benchmarks (perp/benchmarks.py, REFERENCES) go on; in spot, it refuses
+    every buy, the benchmarks' too."""
     ps = chart.get("pauses") or []
     if not ps:
         return ""
     spans = ", ".join(f"{when(a, year=False)} to {when(b, year=False)}" for a, b in ps)
+    effect = (
+        "the AIs, the councils, the engine-only benchmark and the random trader could not open a position, and any "
+        "position they still held after 9 days was closed. The basket, trend and carry benchmarks kept following "
+        "their rules. "
+        if futures
+        else "no new position could be opened, and the AIs, councils and random trader were closed out after 9 days. "
+    )
     return (
         f'<p class="chart-note">League paused, {e(spans)}: '
-        "the operator's weekly presence check was missed, so no new position could be opened, and the AIs, councils "
-        "and random trader were closed out after 9 days. Values kept being recorded, and nothing was replayed "
-        "afterwards.</p>"
+        f"the operator's weekly presence check was missed, so {effect}"
+        "Values kept being recorded, and nothing was replayed afterwards.</p>"
     )
 
 
