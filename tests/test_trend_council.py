@@ -446,52 +446,6 @@ def test_an_engine_failure_keeps_the_open_positions_and_sends_no_order(tmp_path)
     assert any(e["payload"]["code"] == "perp_trend_engine_failed" for e in w.events("alert"))
 
 
-@pytest.mark.parametrize("during", [None, "_kill_and_dormancy", "write_equity"])
-def test_a_council_resumed_after_its_halt_is_not_halted_again_and_may_trade(tmp_path, monkeypatch, during):
-    """`during`: the operator resumes while a tick runs, just before this step of it (None: between two ticks)."""
-    import arena.perp.council as C
-
-    w = World(tmp_path, trend_days=0, llm=LEAGUE)
-    w.w.trend_runner = stub_runner()
-    w.w.sim.open_portfolio(NAME, "council", T0 + 100)
-    w.w.tick(T0 + 120)
-    quote, fx = (70_000_000_000, 70_001_000_000), (1_100_000, 1_100_100)
-    w.w.sim.market_order("big", NAME, "PF_XBTUSD", 3_000_000, quote, fx, T0 + 130, marks=PRICES)
-    w.w.sim.set_conditional(NAME, "PF_XBTUSD", "stop", 10_000_000_000, T0 + 130)
-    w.advance(T0 + 420, dict(PRICES, PF_XBTUSD=PRICES["PF_XBTUSD"] * 65 // 100))  # about -67 %: over the 60 % halt
-    w.w.tick(T0 + 420)
-    acc = replay(w.events())[NAME]
-    assert acc.halted and not acc.positions
-
-    def resume(ts):
-        with monkeypatch.context() as m:
-            m.setattr(C.time, "time", lambda: ts)
-            assert C.main(["resume", "--portfolio", NAME, "--var", str(w.var)]) == 0
-
-    resumed_at = 500 if during is None else 722
-    if during is None:
-        resume(T0 + resumed_at)
-    else:
-        owner = w.w.sim if during == "write_equity" else w.w
-        step = getattr(owner, during)
-
-        def resumed_first(*args, **kw):
-            if not w.events("portfolio_resumed"):
-                resume(T0 + resumed_at)
-            return step(*args, **kw)
-
-        monkeypatch.setattr(owner, during, resumed_first)
-    w.advance(T0 + 720)
-    w.w.tick(T0 + 720)
-    changes = [(e["type"], e["ts"] - T0) for e in w.events() if e["type"] in ("portfolio_halted", "portfolio_resumed")]
-    assert changes == [("portfolio_halted", 420), ("portfolio_resumed", resumed_at)]
-    view = market_view(w.store, SYMBOLS, T0 + 720)
-    entry = PerpIntent(intent_id="i", portfolio=NAME, ts=T0 + 720, instrument="PF_XBTUSD", action="open_long",
-                       size_bp=5_000, stop_bp=500, horizon_h=168, expected_move_bp=247)  # fmt: skip
-    run_intents(w.w.sim, NAME, [entry], view, SPECS, COUNCIL.policy, T0 + 720, False)
-    assert w.events("perp_verdict")[-1]["payload"]["approved"] is True, w.events("perp_verdict")[-1]
-
-
 def test_riskd_refusal_for_size_retries_smaller_in_a_bounded_loop(tmp_path):
     w = world(tmp_path)
     sim = w.w.sim

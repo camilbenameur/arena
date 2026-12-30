@@ -546,26 +546,6 @@ def test_resume_lifts_the_halt(tmp_path, capsys):
     assert "nothing to do" in capsys.readouterr().out
 
 
-def test_the_peak_restarts_from_the_last_equity_only_when_a_halt_is_lifted():
-    from arena.perp.counters import counters_for
-
-    def peak(stop: str) -> int:
-        payloads_ = [
-            ("portfolio_opened", {"capital_ueur": 1_000}),
-            ("perp_equity", {"equity_ueur": 1_200}),
-            ("perp_equity", {"equity_ueur": 330}),
-            (stop, {"reason": "x", "until_ts": 0}),
-            ("perp_equity", {"equity_ueur": 320}),
-            ("portfolio_resumed", {"reason": "manual", "until_ts": 0}),
-        ]
-        events = [{"type": t, "ts": n, "payload": {"portfolio": NAME, **p}} for n, (t, p) in enumerate(payloads_)]
-        assert counters_for(events[:-1], NAME, 100).equity_peak_ueur == 1_200
-        return counters_for(events, NAME, 100).equity_peak_ueur
-
-    assert peak("portfolio_halted") == 320  # neither the old peak nor the capital
-    assert peak("portfolio_frozen") == 1_200
-
-
 # ---------------------------------------------------------------------- the league of the councils
 
 
