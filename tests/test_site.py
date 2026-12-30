@@ -450,7 +450,7 @@ def test_table_figures_equal_the_replay(site):
 
 def test_indistinguishable_from_luck(site):
     index = read(site, "index.html")
-    assert "not distinguishable from chance" in index
+    assert "not distinguishable from the basket" in index and "distinguishable from chance" not in index
     summary = json.loads(read(site, "data/summary.json"))
     assert summary["any_llm_distinguishable"] is False
     sonnet = next(p for p in summary["portfolios"] if p["id"] == "llm:claude-sonnet-5-5")
@@ -471,6 +471,9 @@ def test_too_early_under_30_cycles(tmp_path):
     build(j.path, tmp_path / "s", config=cfg, policy=load_policy(ROOT / "config" / "policy.toml"), now_ts=T0 + 10**6)
     index = (tmp_path / "s" / "index.html").read_text(encoding="utf-8")
     assert "too early" in index.lower()
+    method = (tmp_path / "s" / "method.html").read_text(encoding="utf-8")  # it announces the same verdict, against the basket
+    assert 'Before 30 cycles, the verdict is always "Too early to conclude".' in method
+    assert "told apart from chance" not in method
 
 
 def test_no_external_url(site):

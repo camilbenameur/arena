@@ -32,7 +32,7 @@ cat <<MSG
 To enable (run it yourself):
   loginctl enable-linger "$USER"   # once: the units run without an open session
   systemctl --user enable --now arena-cycle.timer arena-watch.timer          # spot league
-  systemctl --user enable --now arena-perp-collect.timer arena-perp-watcher.timer arena-perp-hunter.service
+  systemctl --user enable --now arena-perp-collect.timer arena-perp-watcher.timer
   systemctl --user enable --now arena-site.service arena-publish.timer       # dashboard and its publication
 
 To check:

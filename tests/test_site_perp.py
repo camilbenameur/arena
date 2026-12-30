@@ -9,6 +9,7 @@ import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import pytest
 
@@ -796,3 +797,51 @@ def test_official_league_one_start_one_scale_and_archives_apart(site):
     arch = read(site, "archives.html")
     assert arch.count('class="archive-group"') >= 1 and arch.count('id="equity-data-') == arch.count('class="archive-group"')
     assert "own scale" in arch and arch.count("Own scale") == 0 and 'href="archives.html"' in home
+
+
+def test_official_chart_carries_the_league_pauses():
+    """The home page shows when the AIs were blocked while the rules kept trading."""
+    from arena.site import league
+
+    t0, pid = league.OFFICIAL_START_TS, "llm-perp:claude-opus-5-5"
+    chart = {"x": [t0 - 100, t0, t0 + 50, t0 + 100], "pauses": [[t0 - 90, t0 - 80], [t0 + 40, t0 + 100]],
+             "series": [{"id": pid, "slug": "s", "kind": "llm", "values": [100.0, 100.0, 101.0, 102.0]}]}  # fmt: skip
+    perp = {"chart": chart, "portfolios": [{"id": pid, "name": "Claude Opus 5.5", "kind": "llm"}]}
+    assert league.official_chart(perp)["pauses"] == [[t0 + 40, t0 + 100]]
+
+
+def test_pause_note_says_who_was_blocked_and_who_was_not(tmp_path):
+    """Futures: a pause blocks every portfolio but the reference benchmarks, the robots included; in spot, the
+    buys of the references are refused too."""
+    from arena.perp.benchmarks import REFERENCES
+    from arena.site import league
+
+    spot = synthetic_journal(tmp_path / "var" / "journal" / "events.jsonl")
+    perp = F.build(tmp_path / "var-perp" / "journal" / "events.jsonl", robots=True)
+    config, policy = _cfg()
+    with (mock.patch("arena.site.site_pauses.dormancy_pauses", return_value=[[0, 2 * NOW]]),
+          mock.patch.object(league, "OFFICIAL_START_TS", F.T0 + 3_600)):  # fmt: skip
+        build(spot.path, tmp_path / "site", config=config, policy=policy, now_ts=NOW, perp_journal=perp)
+    assert set(REFERENCES) == {P.BASKET, P.TREND, P.CARRY}  # the three the note names
+    robots = [f"derivatives/{P.slug(pf)}.html" for pf in (F.ROBOT, F.ROBOT_5MIN)]
+    for page in ("index.html", "councils.html", "derivatives.html", *robots):
+        t = text(read(tmp_path / "site", page))
+        assert "League paused, " in t, page
+        assert (
+            "no portfolio could open a position except the basket, trend and carry benchmarks, which a pause does not stop."
+            in t
+        ), page
+        assert "no new position could be opened" not in t, page
+    t = text(read(tmp_path / "site", "spot.html"))
+    assert "League paused, " in t and "no new position could be opened" in t and "a pause does not stop" not in t
+
+
+def test_random_benchmark_page_says_which_rounds_it_plays(site):
+    page = text(read(site, f"derivatives/{P.slug(P.RANDOM)}.html"))
+    assert "at each scheduled round and market wake-up, not at the AIs' private calls" in page
+
+
+def test_home_says_what_the_engine_scale_means(site):
+    home = text(read(site, "index.html"))
+    assert "engine-only twin run at 1x" not in home
+    assert "about 0.7x leverage on average, with peaks of 2 to 3x" in home

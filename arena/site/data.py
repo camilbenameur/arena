@@ -35,7 +35,7 @@ from arena.site.luck import Round, price_paths_since
 from arena.benchmarks.price_paths import CycleData
 from arena.types import Bar, Instrument, Quote, notional_ueur
 
-MIN_CYCLES_STATS = 30  # below this number of cycles: "too early" (Sharpe CI, distinction from chance)
+MIN_CYCLES_STATS = 30  # below this number of cycles: "too early" (Sharpe CI, distinction from the basket)
 BASELINE = "benchmark:basket"
 RANDOM = "benchmark:random"
 JUSTIFICATION_MAX = 2_000

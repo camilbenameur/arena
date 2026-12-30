@@ -96,7 +96,7 @@ DESCRIPTIONS = {
     ROBOT_5MIN: "The same rule, through the same execution path, but deciding only at the pace of a daily review: once per 5-minute slot, on the prices known at that moment. The gap with the Wick Hunter measures what speed earns.",
     BASKET: "Equal-weight buyer of the 6 contracts, without leverage or stop, rebalanced monthly: buy and hold.",
     TREND: "Every day, long on a contract that rose over 20 days, short otherwise; 1/6 of the portfolio per contract, 10% stop.",
-    RANDOM: "Draws 0 to 2 decisions at random at each round, under exactly the same risk rules as the AIs.",
+    RANDOM: "Draws 0 to 2 decisions at random at each scheduled round and market wake-up, not at the AIs' private calls, under exactly the same risk rules as the AIs.",
 }
 
 # The robots (no AI): the rule in one sentence, what they saw and did.

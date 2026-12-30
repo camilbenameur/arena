@@ -457,17 +457,24 @@ def _chart_block(chart: dict[str, Any], *, focus_name: str | None = None, focus:
     )
 
 
-def pause_note(chart: dict[str, Any]) -> str:
-    """Caption of the grey band (site/pauses.py), only when the curve shows a pause."""
+def pause_note(chart: dict[str, Any], *, futures: bool = False) -> str:
+    """Caption of the grey band (site/pauses.py), only when the curve shows a pause. `futures`: a pause blocks every
+    portfolio, the robots included, but the reference benchmarks (perp/benchmarks.py, REFERENCES); in spot, it
+    refuses every buy, the benchmarks' too."""
     ps = chart.get("pauses") or []
     if not ps:
         return ""
     spans = ", ".join(f"{when(a, year=False)} to {when(b, year=False)}" for a, b in ps)
+    effect = (
+        "no portfolio could open a position except the basket, trend and carry benchmarks, which a pause does not "
+        "stop. Any position the others still held after 9 days was closed. "
+        if futures
+        else "no new position could be opened, and the AIs, councils and random trader were closed out after 9 days. "
+    )
     return (
         f'<p class="chart-note">League paused, {e(spans)}: '
-        "the operator's weekly presence check was missed, so no new position could be opened, and the AIs, councils "
-        "and random trader were closed out after 9 days. Values kept being recorded, and nothing was replayed "
-        "afterwards.</p>"
+        f"the operator's weekly presence check was missed, so {effect}"
+        "Values kept being recorded, and nothing was replayed afterwards.</p>"
     )
 
 
@@ -521,7 +528,7 @@ def _luck_verdict(p: dict[str, Any], min_cycles: int) -> str:
     if d and d["significant"]:
         side = "above" if d["mean_diff"] > 0 else "below"
         return f'<span class="pill info">significant gap ({side} the basket)</span>'
-    return '<span class="pill neutral">not distinguishable from chance</span>'
+    return '<span class="pill neutral">not distinguishable from the basket</span>'
 
 
 def _sharpe_cell(p: dict[str, Any], min_cycles: int) -> str:
@@ -633,7 +640,7 @@ def _verdict(data: dict[str, Any]) -> str:
         return "At least one model differs significantly from the basket."
     if data["n_cycles"] < data["min_cycles_stats"]:
         return "Too early to conclude."
-    return "No model is distinguishable from chance."
+    return "No model is distinguishable from the basket."
 
 
 def _advanced(data: dict[str, Any], verdict: str = "") -> str:
@@ -1344,7 +1351,7 @@ Positions valued at the last bid.</p></section>
 <ul class="list-simple">
 <li><strong>Simulation.</strong> No rejection, no partial fill, no market impact.</li>
 <li><strong>Constant slippage.</strong> Pessimistic fees, but the slippage depends neither on the size nor on the order book.</li>
-<li><strong>Small sample.</strong> Before {data["min_cycles_stats"]} cycles, almost nothing can be told apart from chance: that is the default verdict.</li>
+<li><strong>Small sample.</strong> Before {data["min_cycles_stats"]} cycles, the verdict is always "Too early to conclude". After that, no model is called different from the basket unless its gap is significant.</li>
 <li><strong>Hash-chained journal.</strong> It proves that nothing was modified after the fact, not that the prices or the decisions were not chosen before being written.</li>
 <li><strong>Rank against chance.</strong> The trajectories replay cycles and wake-ups, but their stops are only checked at the cycles, on the 4 h bars.</li>
 <li><strong>Narrow universe.</strong> 6 cryptos, buys only, short period: nothing that carries over to real money.</li>

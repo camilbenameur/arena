@@ -143,7 +143,7 @@ def distinguishable(
 
     PAIRED block bootstrap: the series of per-cycle differences is resampled (same blocks for both
     portfolios) and the mean is kept; the gap is significant if the 95% interval (percentiles) excludes 0.
-    Otherwise the site shows "indistinguishable from chance".
+    Otherwise the site shows "not distinguishable from the basket" (chance is the separate rank, arena/site/luck.py).
     """
     if len(rets) != len(baseline_rets):
         raise ValueError("series of different lengths")

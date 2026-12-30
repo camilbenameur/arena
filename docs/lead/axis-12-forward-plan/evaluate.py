@@ -42,7 +42,7 @@ def brakes_from_payload(raw):
 
 def load(path, asof):
     D = {k: dict(eq=[], fund=[], fund_missing=[], opened=None, halted=[], retired=[], fills=0, perp_qty=defaultdict(int), bars=set(), dec=0, dec_brake=0,
-                 elig_cb=defaultdict(set), brk_cb=defaultdict(set), llm_usd=0.0) for k in IDS}
+                 elig_cb=defaultdict(set), brk_cb=defaultdict(set), llm_usd=0.0, blocked=[]) for k in IDS}
     rev = {v: k for k, v in IDS.items()}
     last_ts = 0
     with open(path) as f:
@@ -64,6 +64,7 @@ def load(path, asof):
             elif t == "spot_fill": d["fills"] += 1
             elif t == "portfolio_halted": d["halted"].append((ts, p.get("reason")))
             elif t == "portfolio_retired": d["retired"].append((ts, p.get("reason")))
+            elif t == "perp_verdict" and not p.get("approved") and "KILL_SWITCH" in (p.get("reasons") or ()): d["blocked"].append(ts)
             elif t == "trend_engine_target": d["bars"].add(p["bar_end_ts"])
             elif t == "council_opinion": d["llm_usd"] += (p.get("cost_uusd") or 0) / 1e6
             elif t == "agent_decision" and k == "council":
@@ -144,6 +145,13 @@ def plumbing(d, t0, asof, with_rounds):
     return why, det
 
 
+def warnings(d):
+    """Orders refused with KILL_SWITCH (kill switch or absence pause). A warning only: no threshold, level or statistic depends on it."""
+    b = d["blocked"]
+    if not b: return []
+    return [f"{len(b)} order(s) refused with KILL_SWITCH (kill switch or absence pause, first {iso(b[0])}, last {iso(b[-1])}): days without entries are inside the statistics below; check `arena ack` / `arena unkill`"]
+
+
 def state_level(d, level, why):
     """halted / retired states override the statistical level."""
     if d["retired"]: return LV["RETIRED"], [f"already retired at {iso(d['retired'][-1][0])} ({d['retired'][-1][1]}): nothing further to decide"] + why
@@ -182,7 +190,7 @@ def trend_verdict(name, d, asof):
     if pw: level = max(level, LV["PLUMBING"]); why = pw + ["statistics below are shown, not read (K5)"] + why
     if d["halted"]: level = max(level, LV["HALTED"])
     level, why = state_level(d, level, why)
-    out["level"] = LEVEL[level]; out["reasons"] = why or ["no rule triggered"]
+    out["level"] = LEVEL[level]; out["reasons"] = why or ["no rule triggered"]; out["warnings"] = warnings(d)
     return out, S
 
 
@@ -283,7 +291,7 @@ def carry_verdict(d, asof):
     if pw: level = max(level, LV["PLUMBING"]); why = pw + ["statistics below are shown, not read (K5)"] + why
     if d["halted"]: level = max(level, LV["HALTED"])
     level, why = state_level(d, level, why)
-    out["level"] = LEVEL[level]; out["reasons"] = why or ["no rule triggered"]
+    out["level"] = LEVEL[level]; out["reasons"] = why or ["no rule triggered"]; out["warnings"] = warnings(d)
     return out
 
 
@@ -316,6 +324,7 @@ def main():
         if "error" in r: print(k, r["error"]); continue
         print(f"\n[{k}] {r['portfolio']} opened {r['opened']} age {r['age_days']} d  equity {r['equity']:.2f}  cum {r['cum_pct']:+.2f}%  maxDD(daily) {r['max_dd_daily_pct']:.2f}%  -> {r['level']}")
         for w in r["reasons"]: print("   -", w)
+        for w in r["warnings"]: print("   WARNING:", w)
         for h, c in r["checkpoints"].items(): print(f"   checkpoint {h} m: {c['cum_pct']:+.2f}%  {c['verdict']}")
         if k != "carry":
             v = r["vol"]
