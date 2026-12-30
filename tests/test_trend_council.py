@@ -736,6 +736,38 @@ def test_the_bar_round_starts_before_the_spot_cycle_with_its_calls_cut_at_a_dead
     assert not any(r.startswith("trend") for r in rep.rounds)
 
 
+def test_the_bar_waits_for_the_next_tick_when_this_one_could_be_killed_during_the_calls(tmp_path, monkeypatch):
+    from arena.perp import watcher as W
+
+    calls: list[str] = []
+    w = world(tmp_path, runner=stub_runner(calls=calls))
+    with monkeypatch.context() as late:
+        late.setattr(W.time, "time", lambda: T0 + 420 + 650)  # 250 s left of the 900 s
+        rep = bar0(w)
+    assert calls == [] and any(p.startswith("council v4: models not called") for p in rep.problems)
+    assert not any(r.startswith("trend") for r in rep.rounds)
+    w.advance(T0 + 720)
+    rep = w.w.tick(T0 + 720)
+    assert f"trend:bar:{T0}" in rep.rounds and len(calls) == 4
+    # without its models the engine plays alone: nothing to lose, nothing to wait for
+    (tmp_path / "b").mkdir()
+    w2 = world(tmp_path / "b", league=dataclasses.replace(LEAGUE, enabled=False))
+    with monkeypatch.context() as late:
+        late.setattr(W.time, "time", lambda: T0 + 420 + 650)
+        rep = bar0(w2)
+    assert f"trend:bar:{T0}" in rep.rounds and not rep.problems
+
+
+def test_a_retired_council_is_left_out_of_the_tick_even_if_still_listed(tmp_path):
+    calls: list[str] = []
+    w = world(tmp_path, runner=stub_runner(calls=calls))
+    w.w.sim.open_portfolio(COUNCIL.portfolio, "council", T0)
+    gone = {"portfolio": COUNCIL.portfolio, "ts": T0, "reason": "archive", "note": ""}
+    w.w.sim.append_event("portfolio_retired", gone, T0)
+    rep = bar0(w)
+    assert calls == [] and not any(r.startswith("trend") for r in rep.rounds) and not rep.problems, rep
+
+
 def test_a_deadline_too_close_calls_no_model_and_the_engine_plays_alone(tmp_path):
     w = world(tmp_path)
     calls: list[str] = []

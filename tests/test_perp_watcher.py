@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
+import os
+import signal
 from pathlib import Path
 
 import httpx
@@ -10,11 +13,14 @@ import pytest
 from arena.data import RateLimitedHttp
 from arena.paths import Paths
 from arena.perp import benchmarks as B
-from arena.perp.collect import data_root
+from arena.perp import watcher
+from arena.perp.collect import data_root, run_lock
 from arena.perp.config import load_perp_config
 from arena.perp.counters import counters_for
+from arena.perp.journal_reader import CachedJournal
 from arena.perp.kraken_futures import KrakenFuturesClient
 from arena.perp.ledger import replay
+from arena.perp.llm_league import load_llm_league
 from arena.perp.policy import load_perp_policy
 from arena.perp.store import PerpDataStore, TickerSnapshot
 from arena.perp.types import Candle, FundingRate, FxQuote, PerpTicker
@@ -52,15 +58,18 @@ SPECS = specs()
 class World:
     """A synthetic collector store plus a watcher on a temporary league directory."""
 
-    def __init__(self, tmp: Path, *, trend_days: int = 22, llm=None, factory=None, offset: int = 0) -> None:
+    def __init__(
+        self, tmp: Path, *, trend_days: int = 22, llm=None, factory=None, offset: int = 0, trend: int = 1
+    ) -> None:
         self.var = tmp / "var-perp"
         self.spot = Paths(var=tmp / "spot-var", user_kill=tmp / "USER_KILL")
         self.store = PerpDataStore(data_root(self.var))
         self.prices = dict(PRICES)
-        for d in range(trend_days, 0, -1):  # one daily close per day, rising: the trend benchmark goes long
+        # one daily close per day, rising (`trend` = 1: the trend benchmark goes long) or falling (-1: short)
+        for d in range(trend_days, 0, -1):
             end = (T0 // 86_400 - d + 1) * 86_400
             for s, p in PRICES.items():
-                px = p * (100 - d) // 100
+                px = p * (100 - trend * d) // 100
                 self.candle(s, end - 60, px)
         self.minutes(T0 - 7200, T0)
         self.snapshot(T0)
@@ -87,15 +96,19 @@ class World:
             for m in range(start, end, 60):
                 self.candle(s, m, p)
 
-    def snapshot(self, ts: int, prices: dict[str, int] | None = None, rate: int = 10_000_000) -> None:
+    def snapshot(
+        self,
+        ts: int,
+        prices: dict[str, int] | None = None,
+        rate: int = 10_000_000,
+        fx_bid: int = FX.bid_uusd_per_eur,
+    ) -> None:
         pr = prices or self.prices
         tickers = tuple(
             PerpTicker(s, ts, p, p + SPECS[s].tick_uusd, p, p, p, 1, 1, rate, rate, 0, False, False)
             for s, p in pr.items()
         )
-        self.store.tickers().add(
-            [TickerSnapshot(ts, tickers, FxQuote(ts, FX.bid_uusd_per_eur, FX.ask_uusd_per_eur))]
-        )
+        self.store.tickers().add([TickerSnapshot(ts, tickers, FxQuote(ts, fx_bid, fx_bid + 100))])
 
     def funding(self, stamp: int, nusd: int = 700_000) -> None:
         for s in SYMBOLS:
@@ -188,6 +201,57 @@ def test_funding_settled_pending_then_missing(tmp_path):
     w.w.tick(T0 + 7200 + 3 * 3600 + 120)
     missing = {e["payload"]["stamp"] for e in w.events("funding_missing")}
     assert T0 + 7200 in missing
+
+
+def settled_fx(w: World) -> dict[int, set[int]]:
+    """The EUR/USD bid each funding stamp was settled with."""
+    out: dict[int, set[int]] = {}
+    for e in w.events("funding"):
+        out.setdefault(e["payload"]["stamp"], set()).add(e["payload"]["fx_bid"])
+    return out
+
+
+def test_funding_after_a_eurusd_hole_is_settled_with_the_first_quote_after_the_stamp(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    h1, h2, h3 = (T0 + k * 3600 for k in (1, 2, 3))
+    now = T0 + 4 * 3600 + 120  # no collection since T0; the candles and the rates came back, no quote did
+    w.minutes(T0, now - 60)
+    for h in (h1, h2, h3):
+        w.funding(h)
+    rep = w.w.tick(now)
+    assert w.events("perp_tick")[-1]["payload"]["pending_funding"] == [h1, h2, h3]
+    assert f"funding {h1}: no EUR/USD, kept pending" in rep.problems and not w.events("funding")
+    w.minutes(now - 60, now + 240)
+    w.snapshot(now + 300, fx_bid=1_200_000)
+    rep = w.w.tick(now + 300)
+    assert settled_fx(w) == {h1: {1_200_000}}, rep.problems  # 3 h old: no longer waited for
+    assert w.events("perp_tick")[-1]["payload"]["pending_funding"] == [h2, h3]
+    assert any(n.startswith(f"funding {h1}: no EUR/USD") for n in rep.notes)
+    assert not w.events("funding_missing")
+
+
+def test_funding_pending_for_days_is_settled_with_the_quotes_of_its_time(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    now = T0 + 3 * 86_400 + 420
+    stamps = [T0 + k * 3600 for k in (1, 2, 3)]
+    for k, h in enumerate(stamps):  # the first stamp has no quote before it, the next ones do
+        w.funding(h)
+        w.snapshot(h + 60, fx_bid=1_200_000 + k * 1000)
+        w.snapshot(h + 3000, fx_bid=1_210_000 + k * 1000)
+    w.minutes(now - 600, now - 60)
+    w.snapshot(now - 300)
+    w.snapshot(now)
+    last_minute = (now - 600) // 60 * 60
+    w.w._append(  # a league that went on for days behind a blocked stamp
+        "perp_tick", {"tick": now - 600, "last_minute": last_minute, "pending_funding": stamps}, now - 600
+    )
+    rep = w.w.tick(now)
+    assert settled_fx(w) == {stamps[0]: {1_200_000}, stamps[1]: {1_210_000}, stamps[2]: {1_211_000}}, (
+        rep.problems
+    )
+    assert w.events("perp_tick")[-1]["payload"]["pending_funding"] == []
 
 
 def test_kill_switch_flattens_the_random_benchmark_only(tmp_path):
@@ -321,6 +385,33 @@ def test_interrupted_round_is_resumed(tmp_path, monkeypatch):
     assert w.events("perp_round_done")
 
 
+@pytest.mark.parametrize("side", [1, -1], ids=["long", "short"])
+def test_a_trend_position_cut_before_its_stop_gets_it_back(tmp_path, monkeypatch, side):
+    w = World(tmp_path, trend=side)
+    real, calls = w.w.sim.set_conditional, []
+
+    def cut(*a, **k):
+        calls.append(a)
+        if len(calls) == 3:
+            raise KeyboardInterrupt  # the process dies between the third fill and its stop
+        return real(*a, **k)
+
+    monkeypatch.setattr(w.w.sim, "set_conditional", cut)
+    with pytest.raises(KeyboardInterrupt):
+        w.w.tick(T0 + 120)
+    monkeypatch.setattr(w.w.sim, "set_conditional", real)
+    before = replay(w.events())[B.TREND].positions
+    [unprotected] = [s for s, p in before.items() if p.stop_uusd is None]
+    assert before[unprotected].qty * side > 0
+    w.advance(T0 + 420)
+    w.w.tick(T0 + 420)
+    held = replay(w.events())[B.TREND].positions
+    assert set(held) == set(SYMBOLS) and all(p.stop_uusd is not None for p in held.values())
+    pos, tick = held[unprotected], SPECS[unprotected].tick_uusd
+    away = (pos.entry_uusd - pos.stop_uusd) * side  # below the entry of a long, above that of a short
+    assert pos.stop_uusd % tick == 0 and 0 <= away - pos.entry_uusd // 10 <= tick
+
+
 def test_reference_orders_are_stamped_now_after_minute_fills(tmp_path):
     """A late scheduled round tick after stop fills of the same tick: the trend's new entries still pass."""
     w = World(tmp_path)
@@ -340,6 +431,112 @@ def test_stale_market_view_means_no_round_and_an_alert(tmp_path):
     rep = w.w.tick(T0 + 4 * 3600 + 60)  # no snapshot for 4 hours
     assert not rep.rounds and any("stale" in p for p in rep.problems)
     assert any(e["payload"]["code"] == "perp_data_stale" for e in w.events("alert"))
+
+
+def next_process(w: World) -> PerpWatcher:
+    """The next tick in production is a new process on the same state."""
+    return PerpWatcher(w.var, CFG, POLICY, SPECS, spot_paths=w.spot, round_offset_s=0)
+
+
+def killed_tick(w: World, now: int) -> None:
+    """A tick whose process gets a real SIGTERM, as systemd sends at TimeoutStartSec."""
+    pid = os.fork()
+    if pid == 0:
+        try:
+            p = next_process(w)
+            p._tick_data = lambda *a: os.kill(os.getpid(), signal.SIGTERM)
+            p.tick(now)
+        finally:
+            os._exit(0)
+    assert os.WIFSIGNALED(os.waitpid(pid, 0)[1])
+
+
+def test_a_killed_tick_is_reported_by_the_next_one(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    assert not w.events("alert")
+    killed_tick(w, T0 + 420)
+    w.advance(T0 + 720)
+    rep = next_process(w).tick(T0 + 720)
+    [alert] = [e["payload"] for e in w.events("alert")]
+    assert alert["code"] == "perp_tick_killed" and "started at 2026-11-12 16:07 UTC" in alert["message"]  # T0 + 420
+    assert [p for p in rep.problems if "2026-11-12 16:07 UTC" in p]
+    w.advance(T0 + 1020)
+    rep = next_process(w).tick(T0 + 1020)  # it ended normally: nothing more to say
+    assert not rep.problems and len(w.events("alert")) == 1
+
+
+def test_a_tick_killed_while_the_journal_is_read_is_reported(tmp_path, monkeypatch):
+    """The command reads the whole journal, the heaviest step for memory: its marker is there before that."""
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    league = dataclasses.replace(load_llm_league(), enabled=False)  # a league, and no model is ever called
+    monkeypatch.setenv("ARENA_VAR", str(w.spot.var))
+    monkeypatch.setenv("ARENA_SECRETS", str(tmp_path / "secrets"))
+    monkeypatch.setattr(watcher.time, "time", lambda: T0 + 420)
+    monkeypatch.setattr(watcher, "load_llm_league", lambda: league)
+    monkeypatch.setattr(watcher, "load_specs", lambda *a: SPECS)
+    pid = os.fork()
+    if pid == 0:
+        try:
+            monkeypatch.setattr(CachedJournal, "_parse", lambda *a: os.kill(os.getpid(), signal.SIGTERM))
+            watcher.main(["tick", "--var", str(w.var)])
+        finally:
+            os._exit(0)
+    assert os.WIFSIGNALED(os.waitpid(pid, 0)[1])
+    w.advance(T0 + 720)
+    rep = next_process(w).tick(T0 + 720)
+    assert [p for p in rep.problems if "2026-11-12 16:07 UTC" in p], rep.problems
+
+
+def test_a_marker_cut_before_its_time_was_written_still_reports_the_tick(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    (w.var / "watcher.running").write_text("", encoding="utf-8")  # a power cut in the middle of the write
+    w.advance(T0 + 420)
+    rep = next_process(w).tick(T0 + 420)
+    assert [p for p in rep.problems if "started at ? was killed" in p], rep.problems
+
+
+def test_a_tick_that_fails_or_is_skipped_is_not_a_killed_one(tmp_path, monkeypatch):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    p = next_process(w)
+    monkeypatch.setattr(p, "_tick_data", lambda *a: 1 / 0)
+    with pytest.raises(ZeroDivisionError):  # `main` raises its own alert
+        p.tick(T0 + 420)
+    with run_lock(w.var):
+        assert next_process(w).tick(T0 + 420).skipped == "collector running"
+    w.advance(T0 + 720)
+    assert not next_process(w).tick(T0 + 720).problems and not w.events("alert")
+
+
+def test_the_collector_can_run_while_the_journal_is_loaded(tmp_path, monkeypatch):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    w.advance(T0 + 420)
+    p = next_process(w)
+    free: dict[str, bool] = {}
+    parse, sync = p.journal._parse, p.sim._sync
+
+    def collector_can_run() -> bool:
+        with run_lock(w.var) as got:
+            return got
+
+    def spy_parse(f, strict):
+        if p.journal._offset == 0:
+            free["journal"] = collector_can_run()
+        return parse(f, strict)
+
+    def spy_sync():
+        if p.sim._book.last_seq < 0:
+            free["book"] = collector_can_run()
+        return sync()
+
+    monkeypatch.setattr(p.journal, "_parse", spy_parse)
+    monkeypatch.setattr(p.sim, "_sync", spy_sync)
+    assert p.tick(T0 + 420).skipped is None
+    assert free == {"journal": True, "book": True}
 
 
 def test_a_held_minute_without_data_is_waited_for(tmp_path):
