@@ -96,7 +96,7 @@ DESCRIPTIONS = {
     ROBOT_5MIN: "The same rule, through the same execution path, but deciding only at the pace of a daily review: once per 5-minute slot, on the prices known at that moment. The gap with the Wick Hunter measures what speed earns.",
     BASKET: "Equal-weight buyer of the 6 contracts, without leverage or stop, rebalanced monthly: buy and hold.",
     TREND: "Every day, long on a contract that rose over 20 days, short otherwise; 1/6 of the portfolio per contract, 10% stop.",
-    RANDOM: "Draws 0 to 2 decisions at random at each round, under exactly the same risk rules as the AIs.",
+    RANDOM: "Draws 0 to 2 decisions at random at each scheduled round and market wake-up, not at the AIs' private calls, under exactly the same risk rules as the AIs.",
 }
 
 # The robots (no AI): the rule in one sentence, what they saw and did.
@@ -173,7 +173,7 @@ FILL_REASONS = {
     "margin_closeout": "margin close-out",
     "max_holding": "maximum holding (7 d)",
     "halt": "drawdown halt",
-    "kill_switch": "circuit breaker",
+    "kill_switch": "operator absent or kill switch",  # the fill does not say which
     "no_stop": "position without stop closed",
     "retired": "council archived, positions closed",
 }
@@ -217,7 +217,7 @@ CODES = {
     "NO_EQUITY": "portfolio value unknown",
     "NO_POSITION": "no position to reduce",
     "NO_FLIP": "flip forbidden (close first)",
-    "KILL_SWITCH": "kill switch active",
+    "KILL_SWITCH": "entries blocked (operator absent or kill switch)",
     "HALTED": "portfolio halted",
     "FROZEN": "portfolio frozen",
     "COUNTERS_MISSING": "risk counters unavailable",

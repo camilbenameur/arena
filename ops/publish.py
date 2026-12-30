@@ -85,7 +85,7 @@ def push(site: Path, repo: str) -> None:
     if not (clone / ".git").exists():
         clone.mkdir(parents=True, exist_ok=True)
         git("init", "-q", "-b", "gh-pages", cwd=clone)
-        git("remote", "add", "origin", f"https://github.com/{repo}.git", cwd=clone)
+    git("config", "remote.origin.url", f"https://github.com/{repo}.git", cwd=clone)  # --repo may have changed
     name = git("config", "user.name", cwd=REPO).strip()
     # GitHub noreply address: the public commit does not show the real e-mail address.
     ident = subprocess.run(["gh", "api", "user", "--jq", '"\\(.id)+\\(.login)"'],

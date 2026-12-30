@@ -3,7 +3,9 @@
 Run every 5 minutes by `arena-perp-watcher.timer`, after the collector. One tick:
 
 1. locks: its own, and the collector's (a collection in progress defers the tick); tick id = now // 300 * 300,
-   done once (`perp_tick`);
+   done once (`perp_tick`). A tick killed before its end (time limit of the unit, reboot) leaves its marker
+   `watcher.running` behind: the next one reports it and raises an alert. No model phase starts with less than
+   `MODELS_MIN_LEFT_S` left before that time limit (checked before the phase, not before each of its calls);
 2. the benchmark portfolios are opened at the first tick; the LLM portfolios (config/perp-llm.toml) at their
    first round, all four at the same scheduled round;
 3. closed minutes are processed IN ORDER, as far as the collector has stored them: margin close-out, stops,
@@ -12,7 +14,8 @@ Run every 5 minutes by `arena-perp-watcher.timer`, after the collector. One tick
    `MINUTE_PATIENCE_S` (then it is processed with the last known marks and recorded as incomplete). Long
    catch-ups write checkpoints; they are capped at 7 days (older holes are reported);
 4. hourly funding: each stamp is settled when Kraken has published it and EUR/USD is known; recorded as
-   missing when the rate is still absent 3 hours later; otherwise kept pending, in order;
+   missing when the rate is still absent 3 hours later; settled with the first EUR/USD after it when none came
+   in the 30 minutes before it (snapshots are never backfilled); otherwise kept pending, in order;
 5. the market view must be fresh (`VIEW_MAX_AGE_S`); otherwise no equity, no control, no round, and an alert
    (except the kill switch and dormancy, which flatten with the last known quotes);
 6. every portfolio: `perp_equity`; the deciding portfolios (the random benchmark, the LLMs later): halt
@@ -52,7 +55,6 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from arena.journal import Journal
 from arena.ops import dormancy, killswitch
 from arena.ops.notify import Notifier
 from arena.paths import Paths
@@ -69,6 +71,7 @@ from arena.perp.council import CouncilConfig, CouncilConfigError, load_councils_
 from arena.perp.counters import counters_for
 from arena.perp.hunter import HUNTER_SAFETY_HOLD_S, HunterConfig, HunterConfigError, load_hunter_config
 from arena.perp.hunter import PORTFOLIO_KIND as HUNTER_KIND
+from arena.perp.journal_reader import CachedJournal
 from arena.perp.kraken_futures import CLOSE_GRACE_S, KrakenFuturesClient
 from arena.perp.ledger import BP, HOUR_S, MINUTE_S, PerpLedgerError, equity_ueur, qty_seconds
 from arena.perp.llm_league import (
@@ -91,6 +94,11 @@ from arena.perp.store import PerpDataStore
 from arena.perp.types import InstrumentSpec
 
 TICK_S = 300
+UNIT_TIMEOUT_S = 900  # TimeoutStartSec of ops/systemd/arena-perp-watcher.service: the tick is killed there
+# Less left than this: no model is called (a kill would lose the decisions paid for). The longest calls take 240 s
+# (a model of the league, or the members then the President of the council v4). The rest is for what the check cannot
+# cover: the snapshots are prepared after it, slower on a loaded host, then the decisions are journaled and executed.
+MODELS_MIN_LEFT_S = 420
 ROUND_S = 4 * HOUR_S
 # The scheduled rounds fall at 02:00, 06:00, ..., 22:00 UTC: two hours away from the spot cycles (HH:05 every 4 h
 # from 00:05), so the two leagues' model calls never run at the same time.
@@ -211,6 +219,7 @@ class PerpWatcher:
         news: NewsConfig | None = None,
         trend_runner: Runner = _default_runner,
         hunter: HunterConfig | None = None,
+        journal: CachedJournal | None = None,
     ) -> None:
         self.var = var
         self.hunter = hunter if hunter is not None and hunter.enabled else None
@@ -220,7 +229,7 @@ class PerpWatcher:
         self.specs = specs
         self.symbols = [i.kraken_symbol for i in cfg.instruments]
         self.store = PerpDataStore(data_root(var))
-        self.journal = Journal(var / "journal" / "events.jsonl")
+        self.journal = journal or CachedJournal(var / "journal" / "events.jsonl")  # shared with the simulator
         self.sim = PerpSimulator(
             self.journal,
             {s: specs[s].tick_uusd for s in self.symbols},
@@ -304,16 +313,24 @@ class PerpWatcher:
             i -= 1
         return None
 
+    @staticmethod
+    def _fx_after(snaps: list[Any], ts_list: list[int], ts: int) -> tuple[int, tuple[int, int]] | None:
+        """The first EUR/USD after `ts`, whatever its delay: (its time, (bid, ask))."""
+        for snap in snaps[bisect.bisect_right(ts_list, ts) :]:
+            if snap.fx is not None:
+                return snap.ts, (snap.fx.bid_uusd_per_eur, snap.fx.ask_uusd_per_eur)
+        return None
+
     # ------------------------------------------------------------------ the tick
 
     def tick(self, now_ts: int) -> TickReport:
         tick = now_ts // TICK_S * TICK_S
         rep = TickReport(tick)
         # `now_ts` on the monotonic clock (the deadline of the council v4's calls). `now_ts` is read when the process
-        # starts: the time spent since (imports, configs) is the lag, counted when it is plausible (under a tick;
-        # a test's synthetic clock is not)
+        # starts: the time spent since (imports, configs) is the lag, counted when it is plausible (under the time
+        # limit of the unit; a test's synthetic clock is not)
         lag = time.time() - now_ts
-        self._tick_lag_s = lag if 0 <= lag < TICK_S else 0.0
+        self._tick_lag_s = lag if 0 <= lag < UNIT_TIMEOUT_S else 0.0
         self._tick_t0 = time.monotonic() - self._tick_lag_s
         self._deferred: dict[str, Any] | None = None
         self._deferred_trend = None
@@ -321,20 +338,69 @@ class PerpWatcher:
             if not mine:
                 rep.skipped = "watcher lock busy"
                 return rep
-            with _try_lock(self.var / "collect.lock") as collector_idle:
-                if not collector_idle:
-                    rep.skipped = "collector running"
-                    return rep
-                self._tick_data(now_ts, tick, rep)
-                if rep.skipped:
-                    return rep
-            # the LLM calls run without the collector's lock (the collector keeps collecting meanwhile), still
-            # under the watcher's: no other tick starts before the round is finished
-            if self._deferred is not None:
-                self._llm_phase(**self._deferred, rep=rep)
-            if self._deferred_trend is not None:
-                self._trend_phase(**self._deferred_trend, rep=rep)
+            running = self.var / "watcher.running"
+            self._report_killed_tick(running, now_ts, rep)
+            running.write_text(str(now_ts), encoding="utf-8")
+            try:
+                self._locked_tick(now_ts, tick, rep)
+            finally:  # not reached when the process is killed
+                running.unlink(missing_ok=True)
         return rep
+
+    def _report_killed_tick(self, running: Path, now_ts: int, rep: TickReport) -> None:
+        """A tick killed by a signal runs no `except` and no `finally`: its marker is the only trace of it."""
+        try:
+            started = running.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return
+        # an empty marker: the machine stopped while it was being written
+        at = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(int(started))) if started.isdigit() else "?"
+        message = f"the tick started at {at} was killed before its end (time limit, memory or reboot)"
+        rep.problems.append(message)
+        self._alert_rearmed(self._events(), "action", "perp_tick_killed", f"perp league: {message}", now_ts)
+
+    def _locked_tick(self, now_ts: int, tick: int, rep: TickReport) -> None:
+        # the whole journal is read, and the book replayed from it, before the collector's lock is taken: under it,
+        # only what is appended meanwhile is read (a collection that finds the lock busy is lost)
+        self._events()
+        self._leave_out_the_retired()
+        self.sim.states()
+        with _try_lock(self.var / "collect.lock") as collector_idle:
+            if not collector_idle:
+                rep.skipped = "collector running"
+                return
+            self._tick_data(now_ts, tick, rep)
+            if rep.skipped:
+                return
+        # the LLM calls run without the collector's lock (the collector keeps collecting meanwhile), still
+        # under the watcher's: no other tick starts before the round is finished
+        if self._deferred is not None and self._time_for_models("LLM round", now_ts, rep):
+            self._llm_phase(**self._deferred, rep=rep)
+        trend = self._deferred_trend  # without its veto, the council v4 calls no model
+        if trend is not None and (not trend["veto_allowed"] or self._time_for_models("council v4", now_ts, rep)):
+            self._trend_phase(**trend, rep=rep)
+
+    def _leave_out_the_retired(self) -> None:
+        """A retired model or council is never played again, even if its file still lists it (the journal decides).
+        Done here and not in `main`: reading the journal is the heaviest step, the tick's marker must be there."""
+        if self.llm is None:
+            return
+        retired = retired_portfolios(self._events())
+        llm = self.llm.without(retired)
+        if llm.councils is not None:
+            llm = dataclasses.replace(llm, councils=llm.councils.without(retired))
+        self.llm = llm
+
+    def _time_for_models(self, what: str, now_ts: int, rep: TickReport) -> bool:
+        """False when the unit could be killed during the calls. The next tick plays instead: the LLM round stays open
+        (resumed within ROUND_LATE_S), and the round of the council v4 is still due."""
+        left = UNIT_TIMEOUT_S - (time.monotonic() - self._tick_t0)
+        if left >= MODELS_MIN_LEFT_S:
+            return True
+        message = f"{what}: models not called, {left:.0f} s before the time limit of the tick; put off to the next one"
+        rep.problems.append(message)
+        self._alert_rearmed(self._events(), "action", "perp_tick_too_slow", f"perp league: {message}", now_ts)
+        return False
 
     def _tick_data(self, now_ts: int, tick: int, rep: TickReport) -> None:
         events = self._events()
@@ -357,7 +423,10 @@ class PerpWatcher:
         self._journal_news(now_ts, rep)
         view = market_view(self.store, self.symbols, now_ts)
         fresh = self._is_fresh(view, now_ts)
-        snaps = self.store.tickers().load((last_minute or now_ts) - 86_400, now_ts + 1)
+        snaps_from = (last_minute or now_ts) - 86_400
+        if pending:  # a stamp can have waited for days: it is settled with the EUR/USD of its time
+            snaps_from = min(snaps_from, min(pending) - FX_MAX_AGE_S)
+        snaps = self.store.tickers().load(snaps_from, now_ts + 1)
         snap_ts = [s.ts for s in snaps]
         last_minute, pending = self._process_minutes(last_minute, now_ts, snaps, snap_ts, pending, rep)
         pending = self._settle_funding(pending, now_ts, snaps, snap_ts, rep)
@@ -747,7 +816,8 @@ class PerpWatcher:
         return cursor, sorted(pending)
 
     def _closeout_followups(self, events: list[dict[str, Any]], rep: TickReport) -> None:
-        """Every margin close-out gets its freeze and its alert, exactly once (also after a crash)."""
+        """Every margin close-out gets its alert, then its freeze, which marks it as done: a crash between the two
+        sends the alert again at the next tick instead of losing it."""
         done = {
             (e["payload"]["portfolio"], e["payload"].get("minute"))
             for e in events
@@ -759,6 +829,12 @@ class PerpWatcher:
             p = e["payload"]
             if (p["portfolio"], p["minute"]) in done:
                 continue
+            self._alert(
+                "panic",
+                "perp_margin_closeout",
+                f"{p['portfolio']}: margin close-out at minute {p['minute']}",
+                e["ts"],
+            )
             until = p["minute"] + self.policy_for(p["portfolio"]).freeze_duration_s
             self._append(
                 "portfolio_frozen",
@@ -768,12 +844,6 @@ class PerpWatcher:
                     "minute": p["minute"],
                     "until_ts": until,
                 },
-                e["ts"],
-            )
-            self._alert(
-                "panic",
-                "perp_margin_closeout",
-                f"{p['portfolio']}: margin close-out at minute {p['minute']}",
                 e["ts"],
             )
             rep.notes.append(f"margin close-out {p['portfolio']} {p['minute']}")
@@ -792,6 +862,15 @@ class PerpWatcher:
             rates = {s: next(iter(self.store.funding(s).load(stamp, stamp + 1)), None) for s in held}
             fx = self._fx_at(snaps, snap_ts, stamp)
             late = now_ts - stamp >= FUNDING_MISSING_AFTER_S
+            if fx is None and late and any(rates.values()):
+                # no quote will ever come for this stamp: waiting would block every later one
+                after = self._fx_after(snaps, snap_ts, stamp)
+                if after is not None:
+                    fx_ts, fx = after
+                    rep.notes.append(
+                        f"funding {stamp}: no EUR/USD in the {FX_MAX_AGE_S // 60} min before, "
+                        f"settled with the first one after (+{fx_ts - stamp} s)"
+                    )
             if (any(r is None for r in rates.values()) and not late) or (fx is None and any(rates.values())):
                 if fx is None and late and any(rates.values()):
                     rep.problems.append(f"funding {stamp}: no EUR/USD, kept pending")
@@ -861,8 +940,8 @@ class PerpWatcher:
                         self._alert("panic", "perp_position_without_stop", f"{name} {inst}: closed", now_ts)
                 acc = self.sim.states()[name]
                 eq = equity_ueur(acc, marks, *fx)
-                c = counters_for(events, name, now_ts)
-                peak = max(c.equity_peak_ueur, acc.capital_ueur, eq)
+                c = counters_for(self._events(), name, now_ts)  # read after `acc`: a resume it shows is counted
+                peak = max(c.equity_peak_ueur, eq)
                 pol = self.policy_for(name)
                 if not acc.halted and (peak - eq) * BP >= pol.drawdown_halt_bp * peak:
                     self.sim.flatten(name, now_ts, quotes, fx, "halt")
@@ -1544,19 +1623,20 @@ class PerpWatcher:
         acc = self.sim.states()[B.TREND]
         eq = equity_ueur(acc, marks, *fx)
         ok = True
+        for inst, pos in sorted(acc.positions.items()):
+            if pos.stop_uusd is None:  # an earlier tick was cut between the fill and its stop
+                try:
+                    self._set_trend_stop(inst, pos.qty, pos.entry_uusd, now_ts)
+                except PerpLedgerError as exc:
+                    rep.problems.append(f"{B.TREND} {inst} stop: {exc}")
+                    ok = False
         for n, (inst, qty, entry) in enumerate(B.trend_orders(acc, eq, signals, marks, fx[0], self.specs)):
             try:
                 self.sim.market_order(
                     f"{B.TREND}:{day}:{n}:{inst}", B.TREND, inst, qty, quotes[inst], fx, now_ts, marks=marks
                 )
                 if entry:
-                    fill_px = quotes[inst][1] if qty > 0 else quotes[inst][0]
-                    tick = self.specs[inst].tick_uusd
-                    if qty > 0:
-                        stop = max(fill_px * (BP - B.TREND_STOP_BP) // BP // tick * tick, tick)
-                    else:
-                        stop = -(-fill_px * (BP + B.TREND_STOP_BP) // BP // tick) * tick
-                    self.sim.set_conditional(B.TREND, inst, "stop", stop, now_ts)
+                    self._set_trend_stop(inst, qty, quotes[inst][1] if qty > 0 else quotes[inst][0], now_ts)
             except PerpLedgerError as exc:
                 rep.problems.append(f"{B.TREND} {inst}: {exc}")
                 ok = False
@@ -1565,6 +1645,15 @@ class PerpWatcher:
                 "perp_benchmark_done", {"benchmark": B.TREND, "period": day, "signals": signals}, now_ts
             )
         return ok
+
+    def _set_trend_stop(self, inst: str, qty: int, price_uusd: int, now_ts: int) -> None:
+        """The 10 % stop of a trend position (`qty` signed) entered at `price_uusd`."""
+        tick = self.specs[inst].tick_uusd
+        if qty > 0:
+            stop = max(price_uusd * (BP - B.TREND_STOP_BP) // BP // tick * tick, tick)
+        else:
+            stop = -(-price_uusd * (BP + B.TREND_STOP_BP) // BP // tick) * tick
+        self.sim.set_conditional(B.TREND, inst, "stop", stop, now_ts)
 
     def _random(
         self,
@@ -1672,7 +1761,7 @@ def main(argv: list[str] | None = None) -> int:
     if var == spot.var.resolve() or spot.var.resolve() in var.parents:
         print("refusing to use the spot league state directory for the perp league", file=sys.stderr)
         return 2
-    journal = Journal(var / "journal" / "events.jsonl")
+    journal = CachedJournal(var / "journal" / "events.jsonl")  # one per tick: each line is parsed once
     notifier = Notifier(None, spot.secrets)  # the watcher journals its alerts itself
     now_ts = int(time.time())
     try:
@@ -1692,10 +1781,9 @@ def main(argv: list[str] | None = None) -> int:
                 now_ts,
             )
         if llm is not None:
-            llm = llm.without(retired_portfolios(journal.events()))  # a retired model is never played again
             errors: list[str] = []
             try:  # a bad council config disables that council only; a bad league file, the councils only
-                councils = load_councils_league().without(retired_portfolios(journal.events()))
+                councils = load_councils_league()
                 llm = dataclasses.replace(llm, councils=councils)
                 errors = list(councils.errors)
             except CouncilConfigError as exc:
@@ -1730,8 +1818,9 @@ def main(argv: list[str] | None = None) -> int:
                 now_ts,
             )
         w = PerpWatcher(
-            var, cfg, policy, specs, spot_paths=spot, notifier=notifier, llm=llm, news=news, hunter=hunter
-        )
+            var, cfg, policy, specs, spot_paths=spot, notifier=notifier, llm=llm, news=news, hunter=hunter,
+            journal=journal,
+        )  # fmt: skip
         rep = w.tick(now_ts)
     except Exception as exc:
         notifier.send(

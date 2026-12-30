@@ -194,7 +194,9 @@ def test_cli_kill_unkill_ack_resume_status_verify(tmp_path: Path, capsys: pytest
     assert run_cli(env, "ack") == 0 and dormancy.ack_ts(env.paths) == env.clock.now
 
     assert run_cli(env, "resume", "unknown") == 2
+    capsys.readouterr()
     assert run_cli(env, "resume", HAIKU) == 0
+    assert "freezes it again for 24 h" in capsys.readouterr().out  # a resume does not end a loss freeze
     assert Journal(env.paths.journal).events()[-1]["type"] == "portfolio_resumed"
 
     capsys.readouterr()
@@ -280,6 +282,25 @@ def test_systemd_units_and_install_script():
     script = (root / "scripts/install-user-units.sh").read_text()
     assert "daemon-reload" in script and "enable --now" in script
     assert "systemctl --user enable" not in script.split("cat <<MSG")[0]  # it does not enable anything itself
+
+
+def test_model_calls_of_the_command_line_run_without_auto_memory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """The CLI would otherwise add the auto memory of the repository to the prompt. A stub stands in for the CLI."""
+    env = Env(tmp_path)
+    env.clock.now = env.now_of(0)
+    cfg = env.paths.config
+    cfg.write_text(cfg.read_text().replace('decider_backend = "api"', 'decider_backend = "subscription"'))
+    seen, stub = tmp_path / "seen", tmp_path / "claude"
+    stub.write_text(
+        "#!/bin/sh\n"
+        f'[ "$1" = -p ] && echo "memory off: $CLAUDE_CODE_DISABLE_AUTO_MEMORY" >> "{seen}"\n'
+        """echo '{"is_error": true, "api_error_status": 400}'\n"""  # not retried
+    )
+    stub.chmod(0o755)
+    monkeypatch.setattr("arena.deciders.llm._claude_bin", lambda: str(stub))
+    monkeypatch.setenv("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "0")
+    run_cli(env, "cycle", "--no-site")
+    assert set(seen.read_text().splitlines()) == {"memory off: 1"}
 
 
 def test_cycle_timer_schedule_is_at_hh05_utc():

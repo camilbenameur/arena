@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -167,6 +168,7 @@ def cmd_resume(a: argparse.Namespace, paths: Paths, clients: cyc.Clients, now: i
         return 2
     j.append("portfolio_resumed", {"portfolio": a.portfolio, "reason": "manual", "until_ts": 0}, now)
     print(f"{a.portfolio} resumed: freeze and halt lifted, its decisions resume at the next cycle.")
+    print("If its loss over 24 h still reaches the freeze limit, that cycle freezes it again for 24 h (docs/RUNBOOK.md).")
     return 0
 
 
@@ -370,6 +372,9 @@ def main(
 ) -> int:
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request: too chatty
+    # Inherited by the model calls: the CLI would otherwise add the repository's auto memory to the prompt. Set here
+    # because arena/deciders is in the frozen code of the season.
+    os.environ["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     args = build_parser().parse_args(argv)
     paths = Paths.from_env(args.var, args.secrets, args.config, args.policy)
     ts = now() if now else int(time.time())

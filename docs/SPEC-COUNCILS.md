@@ -60,6 +60,8 @@ The v1 instructions stay in the repository: they are those of the rounds before 
 cd <repository directory> && .venv/bin/python -m arena.perp.council resume --portfolio council-perp:opus
 ```
 
+The equity peak then restarts from the last equity, as in the spot league: the halt comes back only after a new fall from there. Lifting the freeze of a margin close-out leaves the peak unchanged.
+
 ## 5. The journal
 
 - `council_opinion`: 10 per round (9 from step A, then the Advocate), instead of 9. New member: `member = "arbitrageur"`, `name = "The Pairs Arbitrageur"`.

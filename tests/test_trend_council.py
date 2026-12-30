@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import shutil
 import threading
 from decimal import Decimal
 from pathlib import Path
@@ -12,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from arena.ops import dormancy
 from arena.perp import benchmarks as B
 from arena.perp import trend_council as TC
 from arena.perp.agent import INSTRUMENTS
@@ -407,7 +409,7 @@ def test_the_council_is_not_a_generic_player_and_the_shadow_is_leveraged():
     assert leveraged(BENCH) and leveraged(NAME) and BENCH not in B.ALL
 
 
-def test_the_halted_council_is_skipped_and_the_engine_failure_never_trades(tmp_path):
+def test_the_halted_council_is_skipped(tmp_path):
     w = world(tmp_path, runner=stub_runner())
     bar0(w)
     w.w.sim.append_event("portfolio_halted", {"portfolio": NAME, "reason": "drawdown", "until_ts": 0}, T0 + 130)
@@ -415,6 +417,33 @@ def test_the_halted_council_is_skipped_and_the_engine_failure_never_trades(tmp_p
     w.advance(T0 + 14_400 + 420)
     w.w.tick(T0 + 14_400 + 420)
     assert any(e["payload"]["portfolio"] == NAME and e["payload"]["reason"] == "halted" for e in w.events("perp_llm_skipped"))
+
+
+@pytest.mark.parametrize(("absent_s", "blocked"), [(7 * DAY - 1, False), (7 * DAY, True)])
+def test_the_council_and_its_shadow_open_nothing_once_the_operator_is_absent_for_7_days(tmp_path, absent_s, blocked):
+    w = world(tmp_path, runner=stub_runner())
+    dormancy.write_ack(w.spot, T0 + 420 - absent_s)
+    bar0(w)
+    verdicts = [e["payload"] for e in w.events("perp_verdict") if e["payload"]["portfolio"] in (NAME, BENCH)]
+    assert {v["portfolio"] for v in verdicts} == {NAME, BENCH}
+    assert all(("KILL_SWITCH" in v["reasons"]) is blocked for v in verdicts)
+    assert all(bool(fills(w, pf)) is not blocked for pf in (NAME, BENCH))
+
+
+def test_an_engine_failure_keeps_the_open_positions_and_sends_no_order(tmp_path):
+    w = world(tmp_path, runner=stub_runner())
+    bar0(w)
+    before = {pf: replay(w.events())[pf].positions for pf in (NAME, BENCH)}
+    assert before[NAME] and before[BENCH]
+    shutil.rmtree(w.store.root / "candles" / "trade" / "PF_LTCUSD")  # the next bar cannot be computed
+    n = len(w.events("perp_fill"))
+    w.advance(T0 + 14_400 + 420)
+    rep = w.w.tick(T0 + 14_400 + 420)
+    last = {e["payload"]["portfolio"]: e["payload"]["status"] for e in w.events("trend_engine_target")}
+    assert last == {NAME: "error", BENCH: "error"} and any("trend engine" in p for p in rep.problems)
+    assert [e["payload"]["portfolio"] for e in w.events("perp_fill")[n:] if e["payload"]["portfolio"] in before] == []
+    assert {pf: replay(w.events())[pf].positions for pf in before} == before
+    assert any(e["payload"]["code"] == "perp_trend_engine_failed" for e in w.events("alert"))
 
 
 def test_riskd_refusal_for_size_retries_smaller_in_a_bounded_loop(tmp_path):
@@ -661,6 +690,38 @@ def test_the_bar_round_starts_before_the_spot_cycle_with_its_calls_cut_at_a_dead
     assert not any(r.startswith("trend") for r in rep.rounds)
 
 
+def test_the_bar_waits_for_the_next_tick_when_this_one_could_be_killed_during_the_calls(tmp_path, monkeypatch):
+    from arena.perp import watcher as W
+
+    calls: list[str] = []
+    w = world(tmp_path, runner=stub_runner(calls=calls))
+    with monkeypatch.context() as late:
+        late.setattr(W.time, "time", lambda: T0 + 420 + 650)  # 250 s left of the 900 s
+        rep = bar0(w)
+    assert calls == [] and any(p.startswith("council v4: models not called") for p in rep.problems)
+    assert not any(r.startswith("trend") for r in rep.rounds)
+    w.advance(T0 + 720)
+    rep = w.w.tick(T0 + 720)
+    assert f"trend:bar:{T0}" in rep.rounds and len(calls) == 4
+    # without its models the engine plays alone: nothing to lose, nothing to wait for
+    (tmp_path / "b").mkdir()
+    w2 = world(tmp_path / "b", league=dataclasses.replace(LEAGUE, enabled=False))
+    with monkeypatch.context() as late:
+        late.setattr(W.time, "time", lambda: T0 + 420 + 650)
+        rep = bar0(w2)
+    assert f"trend:bar:{T0}" in rep.rounds and not rep.problems
+
+
+def test_a_retired_council_is_left_out_of_the_tick_even_if_still_listed(tmp_path):
+    calls: list[str] = []
+    w = world(tmp_path, runner=stub_runner(calls=calls))
+    w.w.sim.open_portfolio(COUNCIL.portfolio, "council", T0)
+    gone = {"portfolio": COUNCIL.portfolio, "ts": T0, "reason": "archive", "note": ""}
+    w.w.sim.append_event("portfolio_retired", gone, T0)
+    rep = bar0(w)
+    assert calls == [] and not any(r.startswith("trend") for r in rep.rounds) and not rep.problems, rep
+
+
 def test_a_deadline_too_close_calls_no_model_and_the_engine_plays_alone(tmp_path):
     w = world(tmp_path)
     calls: list[str] = []
@@ -711,3 +772,60 @@ def test_the_round_line_says_no_brake_when_the_council_decided_and_engine_alone_
     assert "the engine alone" not in res.decision["justification"]
     res = decide(tmp_path, decider(w, runner=stub_runner(fail=("president",)))[0])
     assert "the engine alone (the council did not decide)" in res.decision["justification"]
+
+
+@pytest.mark.parametrize("during", [None, "_kill_and_dormancy", "write_equity"])
+def test_a_resumed_council_plays_again_and_halts_only_on_a_new_fall(tmp_path, monkeypatch, during):
+    """`during`: the operator resumes while the next tick runs, just before this step of its controls (None:
+    between two ticks). The tick keeps the time of its start."""
+    from arena.perp import council as C
+
+    def halts():
+        return [e["ts"] - T0 for e in w.events("portfolio_halted") if e["payload"]["portfolio"] == NAME]
+
+    def fall_to(percent, ts):
+        w.w.sim.market_order(f"big-{ts}", NAME, "PF_XBTUSD", qty, quote, (1_100_000, 1_100_100), ts - 200, marks=PRICES)
+        w.w.sim.set_conditional(NAME, "PF_XBTUSD", "stop", 10_000_000_000, ts - 200)
+        w.advance(ts, dict(PRICES, PF_XBTUSD=PRICES["PF_XBTUSD"] * percent // 100))
+        w.w.tick(ts)
+
+    w = World(tmp_path, trend_days=0, llm=LEAGUE)
+    w.w.trend_runner = stub_runner()
+    w.w.sim.open_portfolio(NAME, "council", T0 + 100)
+    w.w.tick(T0 + 120)
+    quote = (PRICES["PF_XBTUSD"], PRICES["PF_XBTUSD"] + 1_000_000)
+    qty = 3_000_000
+    fall_to(65, T0 + 420)  # about -67 % of the equity: over the 60 % halt
+    assert halts() == [420]
+
+    def resume(ts):
+        with monkeypatch.context() as m:
+            m.setattr(C.time, "time", lambda: ts)
+            assert C.main(["resume", "--portfolio", NAME, "--var", str(w.var)]) == 0
+
+    w.advance(T0 + 720, dict(PRICES))
+    if during is None:
+        resume(T0 + 500)
+        w.w.tick(T0 + 720)
+    else:
+        owner = w.w.sim if during == "write_equity" else w.w
+        step = getattr(owner, during)
+
+        def resumed_first(*args, **kw):
+            if not w.events("portfolio_resumed"):
+                resume(T0 + 722)
+            return step(*args, **kw)
+
+        with monkeypatch.context() as m:
+            m.setattr(owner, during, resumed_first)
+            w.w.tick(T0 + 720)
+        assert w.events("portfolio_resumed")
+    assert halts() == [420]  # not halted again by the same fall
+    entry = PerpIntent(intent_id="i", portfolio=NAME, ts=T0 + 720, instrument="PF_ETHUSD", action="open_long",
+                       size_bp=5_000, stop_bp=500, horizon_h=168, expected_move_bp=247)  # fmt: skip
+    run_intents(w.w.sim, NAME, [entry], market_view(w.store, SYMBOLS, T0 + 720), SPECS, COUNCIL.policy, T0 + 720, False)
+    verdict = w.events("perp_verdict")[-1]["payload"]
+    assert verdict["approved"] is True, verdict
+    qty = 1_000_000
+    fall_to(65, T0 + 1020)  # a new fall of more than 60 %, from the equity of the resume
+    assert halts() == [420, 1020]

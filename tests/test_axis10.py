@@ -343,7 +343,7 @@ def test_the_site_shows_the_carry_as_a_labelled_benchmark_and_the_1x_trend_next_
     j.append("perp_equity", {"portfolio": "benchmark-perp:carry", "ts": ts + 2, "collateral_ueur": 735_000_000, "unrealized_ueur": 0,
                              "equity_ueur": 999_000_000, "gross_ueur": 0, "marks": {}, "spot_ueur": 264_000_000,
                              "spot_marks": {"PF_XBTUSD": 88_000_000_000}, "spot_qty": {"PF_XBTUSD": 300_000}, **fx}, ts + 2)  # fmt: skip
-    j.append("portfolio_retired", {"portfolio": F.LLMS[0], "ts": ts + 3, "reason": "axis 10: frozen rule fails on 2020-2025", "note": "private"}, ts + 3)
+    j.append("portfolio_retired", {"portfolio": F.LLMS[0], "ts": ts + 3, "reason": "axis 10: frozen rule fails on 2020-2025", "note": "unpublished-retirement-note"}, ts + 3)
     out = tmp_path / "site"
     config, policy = S._cfg()
     build(spot.path, out, config=config, policy=policy, now_ts=S.NOW, public=True, root_path="/arena/", perp_journal=perp)
@@ -356,7 +356,7 @@ def test_the_site_shows_the_carry_as_a_labelled_benchmark_and_the_1x_trend_next_
     assert by_id["benchmark-perp:carry"]["kind"] == "benchmark" and by_id["benchmark-perp:carry"]["archive"] is None
     assert by_id["benchmark-perp:carry"]["spot_legs"][0]["instrument"] == "BTC"
     assert by_id[F.LLMS[0]]["archive"] == {"ts": ts + 3, "reason": "axis 10: frozen rule fails on 2020-2025"}  # the note stays private
-    assert "private" not in json.dumps(d)
+    assert "unpublished-retirement-note" not in json.dumps(d)
     c = json.loads((out / "data" / "councils.json").read_text(encoding="utf-8"))
     ids = {p["id"]: p for p in c["portfolios"]}
     assert ids["council-perp:trend-1x"]["name"] == "Trend Council 1x" and ids["benchmark-perp:trend-engine-1x"]["name"] == "Benchmark engine only 1x"

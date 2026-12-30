@@ -151,7 +151,7 @@ KINDS = {
 STATUSES = {
     "investigating": "investigating", "identified": "cause identified", "monitoring": "monitoring", "resolved": "resolved",
     "postmortem": "analysis complete", "scheduled": "scheduled", "in_progress": "in progress", "verifying": "verifying",
-    "completed": "completed", "abnormal": "abnormal", "normal": "normal", "unlisted": "delisted",
+    "completed": "completed", "abnormal": "abnormal", "normal": "normal", "unlisted": "no longer announced",
 }  # fmt: skip
 CLOSED = {"resolved", "postmortem", "completed", "normal", "unlisted"}
 
@@ -419,7 +419,7 @@ def _chart_block(chart: dict[str, Any], *, focus: str | None = None, focus_name:
         f'<div id="chart" class="chart-area" role="img" aria-label="{e(label)}">'
         '<noscript><p class="empty">Chart: JavaScript required. Values in the table.</p></noscript></div>'
         # The curve is the journal's: its legend dates the reading, the live estimate is elsewhere.
-        f'{_legend(chart, focus).replace(">Live: ", ">Latest snapshot: ", 1)}{pause_note(chart)}</figure>'
+        f'{_legend(chart, focus).replace(">Live: ", ">Latest snapshot: ", 1)}{pause_note(chart, futures=True)}</figure>'
     )
 
 

@@ -797,13 +797,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=["resume", "retired"])
     ap.add_argument("--portfolio", default=None, help="council-perp:<name> (needed when there are several)")
     ap.add_argument("--var", type=Path, default=None)
-    ap.add_argument("--reason", default="manual", help="retire: why (journaled)")
-    ap.add_argument("--note", default="", help="retire: free note (journaled)")
+    ap.add_argument("--reason", default="manual", help="retired: why (journaled)")
+    ap.add_argument("--note", default="", help="retired: free note (journaled)")
     args = ap.parse_args(argv)
     var = (args.var or default_var()).resolve()
     if args.command == "retired":
         if args.portfolio is None:
-            print("retire: --portfolio council-perp:<name> is needed", file=sys.stderr)
+            print("retired: --portfolio council-perp:<name> is needed", file=sys.stderr)
             return 2
         try:
             out = retired_portfolio(var, args.portfolio, int(time.time()), reason=args.reason, note=args.note)

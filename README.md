@@ -11,7 +11,7 @@ A paper-trading arena where LLMs manage crypto portfolios, code validates every 
 An experiment in evaluating LLM "traders" under hard constraints. Claude models each run a simulated portfolio, next to benchmark portfolios that use no AI, so that every result can be compared with what a simple rule or pure chance would have done. There are three leagues:
 
 - **Spot league**: 6 crypto/EUR pairs on Kraken, €1,000 of paper capital per portfolio, one decision every 4 hours plus event-driven wake-ups. Benchmarks: an equal-weight basket, a 60/40 portfolio, an adapted taker-pressure rule (E0065, signal from public Binance volumes) and a random trader that uses the same action space and risk rules as the models.
-- **Perpetual-futures league**: Kraken Futures paper market, gross leverage capped at 2x for the models, stops set by the models, price alerts, entry orders and self-scheduled wake-ups, with read-only market tools exposed over an MCP server. Benchmarks: a 1x basket, a trend engine and a random trader. A rule-based robot, the *Wick Hunter*, reads prices every 5 seconds and fades liquidation wicks, next to the same rule played at a 5-minute pace.
+- **Perpetual-futures league**: Kraken Futures paper market, gross leverage capped at 2x for the models, stops set by the models, price alerts, entry orders and self-scheduled wake-ups, with read-only market tools exposed over an MCP server. Benchmarks: a 1x basket, a trend engine, a cash-and-carry and a random trader. A rule-based robot, the *Wick Hunter* (with a twin playing the same rule at a 5-minute pace), was retired on 2026-11-28: on 2020-2025 minute data never used to choose it, its frozen rule was positive in 0 of 6 years (axis 10, `docs/lead/LOG.md`).
 - **Council league**: several models acting as one portfolio. The *Trend Council* lets a frozen trend engine decide while three Claude Haiku advisers and a Claude Opus president can only brake it (scale a position by 1, 0.5 or 0), compared with the engine alone.
 
 Retired portfolios stay on the dashboard, archived, with their full history.
@@ -30,7 +30,8 @@ Retired portfolios stay on the dashboard, archived, with their full history.
 uv sync
 uv run pytest -q -m "not network"
 uv run arena --help
-uv run arena verify       # check the journal chain
+uv run arena verify       # check the spot journal chain
+uv run arena --var var-perp verify   # check the futures journal chain
 uv run arena status
 ```
 
@@ -45,22 +46,21 @@ The production instance runs on a single Linux host, as systemd **user** units i
 | `arena-cycle` | every 4 h, at HH:05 | one spot-league cycle (snapshot, model decisions, risk checks, simulated fills) |
 | `arena-watch` | every 5 min | live stops and possible wake-ups |
 | `arena-perp-collect`, `arena-perp-watcher` | every 5 min | perpetual-futures market data, then the watcher tick |
-| `arena-perp-hunter` | always on | the rule-based Wick Hunter, restarted on failure |
 | `arena-publish` | every 30 min, at HH:25 and HH:55 | build and publish the public dashboard |
 | `arena-site` | always on | private static dashboard, bound to localhost only |
 
 **Who publishes.** Only the host publishes, and only outbound: `ops/publish.py` builds the site from the journal, refuses to continue if the output matches a forbidden pattern (secrets, tokens, local paths, e-mail addresses, owner-specific strings), then force-pushes a single orphan commit to the `gh-pages` branch from a separate clone kept outside the repository. Nothing in the GitHub workflows publishes, and the `main` branch is never touched by the publication, so merging to `main` does not trigger or disturb it. The public history of `gh-pages` keeps only the latest version; the hash-chained journal stays on the host.
 
-**If the host stops.** Trading stops with it: no cycle, stop or benchmark runs, so no event is journaled and no price is observed while it is down. The dashboard stays online but frozen at the last publication. On restart, timers marked `Persistent=true` fire once for the missed slot; the 5-minute watch ticks are not replayed, and stops are evaluated from the next tick on the prices then available. The journal is append-only and hash-chained, so a gap is visible rather than repaired; run `arena verify` after any outage.
+**If the host stops.** No decision round and no publication runs while it is down; the dashboard stays online, frozen at the last publication. On restart, timers marked `Persistent=true` fire once, for the current slot; the rounds of the earlier slots are lost, not replayed. The futures league plays its current 4 h round only if the watcher is back within 30 minutes of its time; later than that, this round is lost too. Stops behave differently in the two leagues. Spot: the missed 5-minute watch ticks are not replayed, but the next cycle checks the stops against the 4 h bars since the previous one. Futures: the collector backfills the missed price candles, up to 7 days back, but not the EUR/USD quotes, and the watcher evaluates a position only with a quote under 30 minutes old. Past the first 30 minutes of an outage, held positions are therefore not evaluated: no stop, take-profit or margin close-out is applied to those minutes, and the tick that skips them reports "positions not evaluated". An entry order crossed more than 15 minutes before the restart is not executed late. The journals are append-only and hash-chained: after any outage, run `arena verify` and `arena --var var-perp verify`.
 
 Continuous integration (`.github/workflows/tests.yml`) only runs the test suite and lint on pull requests and pushes to `main`; it has no access to the host or its data.
 
 ## Integrity
 
-- **Hash-chained journal**: `var/journal/events.jsonl` (and `var-perp/` for the perpetual-futures league), one line per event `{seq, ts, type, payload, prev_hash, hash}` with `hash = sha256(canonical record)`. No floats allowed; truncated lines are reported, never silently repaired. `arena verify` walks the chain.
+- **Hash-chained journal**: `var/journal/events.jsonl` (and `var-perp/` for the perpetual-futures league), one line per event `{seq, ts, type, payload, prev_hash, hash}` with `hash = sha256(canonical record)`. No floats allowed; truncated lines are reported, never silently repaired. `arena verify` walks the spot chain, `arena --var var-perp verify` the futures one.
 - **Ledger**: a SQLite database that can always be rebuilt from the journal (`arena rebuild-ledger`).
-- **Kill switch**: a sentinel file (`arena kill` / `arena unkill`) halts trading at the next cycle, optionally flattening positions at once.
-- **Seasons**: a season freezes code, configuration, risk policy and prompt by sha256; any change aborts the next cycle unless a written waiver is journaled.
+- **Kill switch**: a sentinel file (`arena kill` / `arena unkill`) blocks new entries and flattens every portfolio except the reference benchmarks: at the next cycle in the spot league (at once with `--now`), at the next watcher tick in the futures league. The futures basket, trend and carry benchmarks are not blocked and keep trading: see "Stopping everything" in `docs/RUNBOOK.md` for a full stop.
+- **Seasons**: a season freezes the spot league's code, configuration, risk policy and prompt by sha256; any change aborts the next cycle unless a written waiver is journaled. The futures league (`arena/perp/`) and the site are outside the freeze.
 
 ## Research
 

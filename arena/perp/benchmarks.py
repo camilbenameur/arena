@@ -15,8 +15,8 @@
   (0.40 % per side plus 5 bp of slippage) charged on entry and on each rebalance. The perp leg goes through the normal
   ledger (taker fee and slippage as for everyone) and earns the funding the leveraged longs pay. A REFERENCE: it
   goes through no size, frequency or stop rule.
-- `benchmark-perp:random`: the null benchmark. At every round (scheduled rounds AND wake-ups, like the LLMs), 0-2
-  intents drawn in the agents' action space, through riskd with exactly the LLMs' rules.
+- `benchmark-perp:random`: the null benchmark. At every scheduled round and market wake-up (not at the LLMs' private
+  calls), 0-2 intents drawn in the agents' action space, through riskd with exactly the LLMs' rules.
 """
 
 from __future__ import annotations

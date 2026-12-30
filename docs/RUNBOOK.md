@@ -5,23 +5,30 @@ Everything is launched from the repository directory with `uv run arena <command
 
 ## Reading the state
 - `arena status`: last cycle, equity per portfolio (at the bid), freezes/halts, circuit breaker, dormancy, last alert, journal verify.
-- `arena verify`: is the journal chain intact? (exit code 0 = OK). Chain head = fingerprint of the whole history.
+- `arena verify`: is the journal chain intact? (exit code 0 = OK). Chain head = fingerprint of the whole history. It checks the spot journal only: run `arena --var var-perp verify` for the futures journal.
 - `journalctl --user -u arena-cycle.service -n 80`: output of the last cycle. `systemctl --user list-timers arena-cycle.timer`.
 
 ## Stopping everything
 1. `arena kill`: no more buys; at the next cycle the LLM and random portfolios are flattened.
 2. `arena kill --now`: same, with immediate flattening (under a minute). The file `~/.config/arena/KILL` has the same effect as `var/KILL`.
-3. Full stop: `systemctl --user disable --now arena-cycle.timer arena-watch.timer`. To restart: `arena unkill`, then `systemctl --user enable --now arena-cycle.timer arena-watch.timer`. (To stop only the watch: see "Watch and wake-ups".)
+3. Full stop, both the spot and the futures leagues. The kill switch alone is not enough: the futures models are still called (their entries are refused), and the futures basket, trend and carry benchmarks keep trading.
+   - First `arena kill --now`, not a plain `arena kill`: the spot league flattens at once, whereas a plain `arena kill` leaves it to a next cycle that will not run any more.
+   - Wait for the next `arena-perp-watcher` tick (every 5 minutes), which flattens the futures league: `journalctl --user -u arena-perp-watcher.service -n 40`.
+   - Then `systemctl --user disable --now arena-cycle.timer arena-watch.timer arena-perp-collect.timer arena-perp-watcher.timer arena-publish.timer arena-perp-hunter.service arena-site.service`. A run already started (cycle, tick, publication) finishes on its own.
+
+   To restart: `arena unkill`, then `systemctl --user enable --now arena-cycle.timer arena-watch.timer arena-perp-collect.timer arena-perp-watcher.timer arena-publish.timer arena-site.service` (`arena-perp-hunter` stays off: retired). (To stop only the watch: see "Watch and wake-ups".)
 
 ## Flattening everything
-`arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) stay invested: they are references, not decision-makers.
+`arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) are not flattened: they are references, not decision-makers. The maximum holding (7 days) still applies to them.
+
+The futures league flattens at the next `arena-perp-watcher` tick, not at the command: the AIs, the councils, the engine-only benchmark and the random trader; its basket, trend and carry benchmarks go on. `arena status` shows the spot league only.
 
 ## Confirming presence (dormancy)
 `arena ack` at least once every 7 days: with no ack for 7 days, no more entries; after 9 days, the LLMs and the random trader are flattened. (With no ack at all, the count starts from the first launch.)
 
 ## Resuming a portfolio
-- **Frozen** (loss >= 5% in 24 h): it restarts on its own after 24 h. To force it: `arena resume <portfolio>`.
-- **Halted** (drawdown >= 20%, already flattened): understand why first (`arena status`, journal), then `arena resume llm:claude-haiku-5-5` (example). The equity peak restarts from the flat equity.
+- **Frozen** (loss >= 5% in 24 h): it restarts on its own after 24 h. `arena resume <portfolio>` lifts the freeze, but as long as the loss over 24 h is still 5% or more, the next cycle freezes it again for 24 h: resumed too early, it waits longer. Use it once that loss is back under 5%, or, for an `unknown_order` freeze, once the order is settled.
+- **Halted** (drawdown >= 20%, already flattened): understand why first (`arena status`, journal), then `arena resume llm:claude-haiku-5-5` (example). The equity peak restarts from the flat equity. Resumed less than 24 h after the fall, it is frozen for the loss over 24 h, as above.
 
 ## What to do on each alert (ntfy; always in the journal too)
 | code | level | action |

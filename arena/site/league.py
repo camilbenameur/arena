@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+from arena.site import pauses as site_pauses
 from arena.site import perp as P
 from arena.site import render as R
 from arena.site import render_perp as RP
@@ -102,7 +103,9 @@ def official_chart(perp: dict[str, Any]) -> dict[str, Any]:
         p = pfs[pid]
         series.append({"id": pid, "slug": s.get("slug"), "name": SHORT.get(pid, R.short_name(p["name"])), "kind": s["kind"], "values": vals})
     kinds = ["inception"] + ["watch"] * (len(xs) - 1)
-    return {"x": xs, "kinds": kinds, "series": series, "pauses": []}
+    # Pauses of the perp leagues (same confirmations, same start): the AIs stood still while the rules traded.
+    pauses = next((c["pauses"] for c, _s in src.values() if c.get("pauses")), [])
+    return {"x": xs, "kinds": kinds, "series": series, "pauses": site_pauses.clip(pauses, xs)}
 
 
 def _styles(chart: dict[str, Any]) -> list[dict[str, Any]]:
@@ -193,7 +196,7 @@ HOW = """<details class="how"><summary>How it works</summary>
 <dl>
 <dt>Play money, real prices</dt><dd>Orders are simulated on Kraken's public futures prices, fees included. No real euro is involved.</dd>
 <dt>AI or no AI</dt><dd>The AIs (Claude Haiku, Sonnet, Opus, and the Trend Council) decide and explain each decision. The portfolios marked "no AI" are benchmarks: they follow a fixed rule (a basket held as is, a 20-day trend, random orders, a carry that earns funding, the trend engine alone). A useful AI must beat them, fees included.</dd>
-<dt>Leverage</dt><dd>The Trend Council and its engine-only twin run at 1x, the solo AIs at up to 2x, the basket and the carry at 1x.</dd>
+<dt>Leverage</dt><dd>The Trend Council and its engine-only twin run the trend engine at scale 1: about 0.7x leverage on average, with peaks of 2 to 3x, capped at 10x by their policy. The solo AIs go up to 2x, the basket and the carry are at 1x.</dd>
 <dt>One start, one scale</dt><dd>Every curve is counted from the same instant and starts at 0%. The figures in the journal and on each portfolio page keep their own base: only this display is rebased.</dd>
 <dt>Everything is published</dt><dd>Decisions, reasons, guardrail refusals and a verifiable journal: see <a href="method.html">Method</a>.</dd>
 </dl></details>"""
@@ -211,6 +214,7 @@ def home_page(data: dict[str, Any]) -> str:
 </section>
 <section class="league-chart" aria-label="Chart of the official league">
 {chart_block(chart, uid, label, legend=False)}
+{R.pause_note(chart, futures=True)}
 <p class="start-note">All curves start at 0% on <time datetime="{R.iso(OFFICIAL_START_TS)}">{e(official_start_label())}</time>.</p>
 </section>
 {ranking(chart, perp)}

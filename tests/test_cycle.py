@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from arena.cycle import CycleReport, run_cycle
-from arena.deciders.llm import LLMDecider
+from arena.deciders.llm import DecisionResult, LLMDecider
 from arena.journal import Journal, verify
 from arena.ledger import equity_ueur, rebuild_sqlite, replay
 from arena.sim.executor import SimExecutor
@@ -284,6 +285,21 @@ def test_drawdown_stop_goes_flat_and_resumes_manually(env: Env):
     assert {d["cycle"] for d in payloads(env, "decision_received", HAIKU)} >= {T0 + 10 * H4, T0 + 12 * H4}
 
 
+@pytest.mark.parametrize("permille, stopped", [(860, "portfolio_frozen"), (500, "portfolio_halted")])
+def test_a_resume_within_24_h_of_the_fall_freezes_again(env: Env, permille: int, stopped: str):
+    """What docs/RUNBOOK.md says of `arena resume`: the 24 h loss is judged again at the next cycle."""
+    env.kraken.crash("BTC/EUR", T0 + H4, permille)
+    env.kraken.crash("ETH/EUR", T0 + H4, permille)
+    run_cycles(env, 4, deciders=make_deciders(big_buy))
+    assert len(payloads(env, stopped, HAIKU)) == 1
+    Journal(env.paths.journal).append(
+        "portfolio_resumed", {"portfolio": HAIKU, "reason": "manual", "until_ts": 0}, env.now_of(4)
+    )
+    run_cycles(env, 1, start=4, deciders=make_deciders(big_buy))
+    assert payloads(env, "portfolio_frozen", HAIKU)[-1]["until_ts"] == T0 + 4 * H4 + DAY  # a whole new freeze
+    assert not state_of(env)[HAIKU].halted
+
+
 def test_stop_triggered_by_a_gap(env: Env):
     def plan(i, s):
         return [action("SOL/EUR", size=10, stop=5)] if i == 0 else None
@@ -300,6 +316,61 @@ def test_stop_triggered_by_a_gap(env: Env):
     assert fills[0]["price_ueur"] == expected
     assert expected < stops[0]["stop_ueur"]  # exit at the open price after the gap, not at the stop level
     assert "SOL/EUR" not in state_of(env)[HAIKU].positions
+
+
+# ---------------------------------------------------------------------------------------------- a model that fails
+
+
+def failing_sonnet(outcome) -> dict:
+    """The usual deciders, with a Sonnet whose call ends in `outcome()`."""
+
+    class Failing:
+        model, portfolio = "claude-sonnet-5-5", SONNET
+
+        def decide(self, snapshot: dict, spent_today_uusd: int) -> DecisionResult:
+            return outcome()
+
+    return {**make_deciders(), SONNET: Failing()}
+
+
+def assert_only_sonnet_was_skipped(env: Env, rep: CycleReport, detail: str) -> None:
+    assert rep.status == "completed"
+    (skip,) = payloads(env, "decision_skipped", SONNET)
+    assert skip["reason"] == "api_error" and detail in skip["detail"]
+    assert not payloads(env, "decision_received", SONNET) and payloads(env, "decision_received", HAIKU)
+    (alert,) = [a for a in payloads(env, "alert") if a["code"] == "llm_api_error"]
+    assert alert["level"] == "action" and SONNET in alert["message"] and detail in alert["message"]
+
+
+def test_a_failed_model_call_is_skipped_with_an_alert(env: Env):
+    def returned() -> DecisionResult:
+        return DecisionResult(skipped_reason="api_error", error="529 overloaded")
+
+    (rep,) = run_cycles(env, 1, deciders=failing_sonnet(returned))
+    assert_only_sonnet_was_skipped(env, rep, "529 overloaded")
+
+
+def test_a_decider_that_raises_is_skipped_with_an_alert(env: Env):
+    def raised() -> DecisionResult:
+        raise RuntimeError("cli exploded")
+
+    (rep,) = run_cycles(env, 1, deciders=failing_sonnet(raised))
+    assert_only_sonnet_was_skipped(env, rep, "RuntimeError: cli exploded")
+
+
+def test_a_model_that_never_answers_is_cut_and_the_cycle_goes_on(env: Env, monkeypatch):
+    monkeypatch.setattr("arena.cycle.LLM_TIMEOUT_S", 1.0)
+    released = threading.Event()
+
+    def slow() -> DecisionResult:
+        released.wait(30)
+        return DecisionResult(raw_text='{"actions": [], "justification": "too late"}', parsed={"actions": []})
+
+    try:
+        (rep,) = run_cycles(env, 1, deciders=failing_sonnet(slow))
+    finally:
+        released.set()
+    assert_only_sonnet_was_skipped(env, rep, "timeout of 1 s exceeded")
 
 
 # ---------------------------------------------------------------------------------------------- dormancy

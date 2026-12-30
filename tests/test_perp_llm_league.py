@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from arena.ops import dormancy
 from arena.perp.agent import AgentDecider
 from arena.perp.ledger import replay
 from arena.perp.llm_league import LlmConfigError, load_llm_league
@@ -82,6 +83,36 @@ def test_the_four_models_play_the_rendezvous_together(tmp_path):
     assert len(calls) == 4
 
 
+@pytest.mark.parametrize("elapsed", [650, 540])  # 250 s left, then 360 s: the calls fit, not what comes before them
+def test_no_model_is_called_when_the_tick_could_be_killed_during_the_call(tmp_path, monkeypatch, elapsed):
+    from arena.perp import watcher as W
+
+    calls: list[str] = []
+    w = World(tmp_path, llm=LEAGUE, factory=factory(tmp_path, calls))
+    with monkeypatch.context() as late:
+        late.setattr(W.time, "time", lambda: T0 + 120 + elapsed)  # of the 900 s of the unit
+        rep = w.w.tick(T0 + 120)
+    assert calls == [] and any("models not called" in p for p in rep.problems), rep.problems
+    assert [e["payload"]["code"] for e in w.events("alert")] == ["perp_tick_too_slow"]
+    assert not w.events("agent_decision") and not w.events("perp_round_done")
+    w.advance(T0 + 420)
+    rep = w.w.tick(T0 + 420)  # the round is resumed, every model is called once
+    assert rep.rounds == [f"rendezvous:{T0} (resumed)"] and not rep.problems, rep
+    assert sorted(calls) == sorted(m.model for m in LEAGUE.models)
+    assert [e["payload"]["round"] for e in w.events("perp_round_done")] == [T0]
+
+
+def test_the_time_kept_for_the_models_covers_the_unit_and_the_longest_calls():
+    from arena.perp import watcher as W
+    from arena.perp.council import load_councils_league
+
+    unit = Path("ops/systemd/arena-perp-watcher.service").read_text()
+    assert f"TimeoutStartSec={W.UNIT_TIMEOUT_S}\n" in unit
+    councils = [c.member_timeout_s + c.president_timeout_s for c in load_councils_league().councils]
+    # 180 s besides the longest calls: the snapshots are prepared after the check, and the orders follow the calls
+    assert max([CONFIG.timeout_s, *councils]) + 180 <= W.MODELS_MIN_LEFT_S
+
+
 def test_wakeups_are_rendezvous_only_until_enabled(tmp_path):
     calls: list[str] = []
     off = dataclasses.replace(LEAGUE, wakeups=False)
@@ -127,6 +158,21 @@ def test_budget_and_halt_skip_the_call(tmp_path):
     play(w, T0 + 4 * 3600, "rendezvous", None, T0 + 4 * 3600 + 60)
     skipped = [e["payload"] for e in w.events() if e["type"] == "perp_llm_skipped"]
     assert len(calls) == 4 and {s["reason"] for s in skipped} == {"daily_budget"} and len(skipped) == 4
+
+
+@pytest.mark.parametrize(("absent_s", "blocked"), [(7 * 86_400 - 1, False), (7 * 86_400, True)])
+def test_the_models_open_nothing_once_the_operator_is_absent_for_7_days(tmp_path, absent_s, blocked):
+    entry = {"instrument": "PF_XBTUSD", "action": "open_long", "size_pct": 20, "stop_pct": 3, "take_profit_pct": 6,
+             "horizon_h": 48, "expected_move_pct": 6, "confidence_pct": 55, "invalidation": "x"}  # fmt: skip
+    insist = {"*": {"actions": [entry]}}  # they ask for the entry even when `simulate_order` refuses it
+    w = World(tmp_path, llm=LEAGUE, factory=factory(tmp_path, [], extra=insist))
+    dormancy.write_ack(w.spot, T0 + 120 - absent_s)
+    w.w.tick(T0 + 120)
+    verdicts = [e["payload"] for e in w.events("perp_verdict")]
+    assert {v["portfolio"] for v in verdicts} == set(NAMES)
+    assert all(("KILL_SWITCH" in v["reasons"]) is blocked for v in verdicts)
+    books = replay(w.events())
+    assert all(bool(books[n].positions) is not blocked for n in NAMES)
 
 
 def test_a_failing_finish_still_journals_every_cost(tmp_path, monkeypatch):

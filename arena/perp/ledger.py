@@ -34,7 +34,7 @@ FILL_REASONS = (
     "halt",
     "kill_switch",
     "no_stop",  # a deciding portfolio's position found without a stop is closed at once
-    "retired",  # a council taken out of the league (`python -m arena.perp.council retire`): flat, then archived
+    "retired",  # a council taken out of the league (`python -m arena.perp.council retired`): flat, then archived
 )
 SPOT_FILL_REASONS = ("intent", "retired")  # `spot_fill`: the valuation-only spot leg of the carry benchmark
 

@@ -450,7 +450,7 @@ def test_table_figures_equal_the_replay(site):
 
 def test_indistinguishable_from_luck(site):
     index = read(site, "index.html")
-    assert "not distinguishable from chance" in index
+    assert "not distinguishable from the basket" in index and "distinguishable from chance" not in index
     summary = json.loads(read(site, "data/summary.json"))
     assert summary["any_llm_distinguishable"] is False
     sonnet = next(p for p in summary["portfolios"] if p["id"] == "llm:claude-sonnet-5-5")
@@ -471,6 +471,9 @@ def test_too_early_under_30_cycles(tmp_path):
     build(j.path, tmp_path / "s", config=cfg, policy=load_policy(ROOT / "config" / "policy.toml"), now_ts=T0 + 10**6)
     index = (tmp_path / "s" / "index.html").read_text(encoding="utf-8")
     assert "too early" in index.lower()
+    method = (tmp_path / "s" / "method.html").read_text(encoding="utf-8")  # it announces the same verdict, against the basket
+    assert 'Before 30 cycles, the verdict is always "Too early to conclude".' in method
+    assert "told apart from chance" not in method
 
 
 def test_no_external_url(site):
@@ -493,6 +496,29 @@ def test_method_contains_head_hash_and_verify(site):
     assert "chain intact" in page
     assert "not investment advice" in page
     assert "c" * 64 in page  # prompt hash
+
+
+def test_the_spot_basket_is_not_said_to_be_held(site):
+    """The maximum holding sells the benchmarks too: the basket is in cash after 7 days (arena/cycle.py)."""
+    for page, told in {
+        "method.html": "sold after 7 d, then in cash",
+        "index.html": "sold after 7 days, then in cash",  # the spot page, when there is no futures league
+        "model/benchmark-basket.html": "sold after 7 days",
+    }.items():
+        text = read(site, page)
+        assert told in text and "then held" not in text and "and held" not in text, page
+    assert "the 6 cryptos for 7 days, then cash" in read(site, "index.html")
+
+
+def test_the_60_40_and_e0065_are_said_to_be_sold_after_7_days(site):
+    """The same rule: in the live season both were sold after 7 days and are in cash most of the time."""
+    method = read(site, "method.html")
+    assert "The BTC is sold after 7 d too, then all in cash until the next month." in method
+    assert "recomposed every 10 days, and sold after 7 d too." in method
+    assert "The bitcoin is sold after 7 days" in read(site, "model/benchmark-6040.html")
+    assert "sold after 7 days" in read(site, "model/benchmark-e0065.html")
+    index = read(site, "index.html")
+    assert "60% bitcoin for 7 days a month, then cash" in index and "60% bitcoin, 40% euros" not in index
 
 
 def test_atomic_rebuild_overwrites_cleanly(site, tmp_path):
@@ -554,6 +580,41 @@ def test_public_version_without_operator_text_with_404(site, tmp_path):
     private = (out_private / "index.html").read_text(encoding="utf-8")
     assert "noindex" in private and "og:image" not in private
     assert "SIMULATED" in index and "SIMULATED" in page404
+
+
+def test_operator_absence_is_not_worded_as_a_circuit_breaker(tmp_path):
+    """Dormancy is journaled as reason `kill_switch` with detail "dormancy": the site names the real cause."""
+    from arena.site.data import RISK_CODES
+    from arena.site.perp import CODES, FILL_REASONS
+    from arena.site.render import _reason
+
+    j = synthetic_journal(tmp_path / "events.jsonl")
+    c = T0 + N_CYCLES * CYCLE_S
+    with mock.patch("arena.journal.os.fsync"):
+        j.append("cycle_started", {"cycle": c}, c)
+        for pf, detail in ((LLMS[0], "dormancy"), (LLMS[1], "circuit-breaker")):
+            j.append("decision_skipped", {"portfolio": pf, "cycle": c, "reason": "kill_switch", "detail": detail}, c + 300)
+        j.append("cycle_completed", {"cycle": c}, c + 310)
+    cfg = load_config(ROOT / "config" / "arena.toml")
+    cfg = dataclasses.replace(cfg, benchmarks=dataclasses.replace(cfg.benchmarks, random_paths=20))
+    out = tmp_path / "site"
+    build(j.path, out, config=cfg, policy=load_policy(ROOT / "config" / "policy.toml"), now_ts=c + 3_600)
+
+    summary = json.loads((out / "data" / "summary.json").read_text(encoding="utf-8"))
+    skipped = {p["id"]: p["skipped"] for p in summary["portfolios"]}
+    assert skipped[LLMS[0]] == {"no_key": N_CYCLES, "dormancy": 1}
+    assert skipped[LLMS[1]] == {"kill_switch": 1}
+    haiku = (out / "model" / "llm-claude-haiku-5-5.html").read_text(encoding="utf-8")
+    assert "operator absent" in haiku and "circuit breaker" not in haiku
+    assert "circuit breaker active" in (out / "model" / "llm-claude-sonnet-5-5.html").read_text(encoding="utf-8")
+    to_do = re.search(r'<p class="to-do warn">.*?</p>', (out / "index.html").read_text(encoding="utf-8")).group(0)
+    assert "operator absent" in to_do
+
+    # Refusal codes and the derivatives fill reason carry no detail: their label covers both causes.
+    for label in (RISK_CODES["KILL_SWITCH"], CODES["KILL_SWITCH"], FILL_REASONS["kill_switch"]):
+        assert "operator absent" in label and "kill switch" in label
+    assert _reason("dormancy") == "operator absent"  # spot forced exits keep the two causes apart
+    assert _reason("kill_switch") == "circuit breaker"
 
 
 def test_configured_model_not_yet_open(site):

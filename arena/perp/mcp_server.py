@@ -381,6 +381,8 @@ class RoundTools:
             h = dict(h)
             if "justification" in h:
                 h["justification"] = str(h["justification"])[:HISTORY_JUSTIFICATION]
+            if "fill" in h:  # decimal text, as in the other tools
+                h["qty"], h["price_usd"] = qty(h["qty"]), usd(h.pop("price_uusd"))
             rows.append(h)
         while len(rows) > 1 and len(json.dumps(rows, ensure_ascii=False)) > RESPONSE_MAX_CHARS - 200:
             rows.pop(0)  # the oldest first
