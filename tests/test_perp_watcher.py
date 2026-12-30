@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import signal
 from pathlib import Path
@@ -12,11 +13,14 @@ import pytest
 from arena.data import RateLimitedHttp
 from arena.paths import Paths
 from arena.perp import benchmarks as B
+from arena.perp import watcher
 from arena.perp.collect import data_root, run_lock
 from arena.perp.config import load_perp_config
 from arena.perp.counters import counters_for
+from arena.perp.journal_reader import CachedJournal
 from arena.perp.kraken_futures import KrakenFuturesClient
 from arena.perp.ledger import replay
+from arena.perp.llm_league import load_llm_league
 from arena.perp.policy import load_perp_policy
 from arena.perp.store import PerpDataStore, TickerSnapshot
 from arena.perp.types import Candle, FundingRate, FxQuote, PerpTicker
@@ -453,6 +457,29 @@ def test_a_killed_tick_is_reported_by_the_next_one(tmp_path):
     w.advance(T0 + 1020)
     rep = next_process(w).tick(T0 + 1020)  # it ended normally: nothing more to say
     assert not rep.problems and len(w.events("alert")) == 1
+
+
+def test_a_tick_killed_while_the_journal_is_read_is_reported(tmp_path, monkeypatch):
+    """The command reads the whole journal, the heaviest step for memory: its marker is there before that."""
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    league = dataclasses.replace(load_llm_league(), enabled=False)  # a league, and no model is ever called
+    monkeypatch.setenv("ARENA_VAR", str(w.spot.var))
+    monkeypatch.setenv("ARENA_SECRETS", str(tmp_path / "secrets"))
+    monkeypatch.setattr(watcher.time, "time", lambda: T0 + 420)
+    monkeypatch.setattr(watcher, "load_llm_league", lambda: league)
+    monkeypatch.setattr(watcher, "load_specs", lambda *a: SPECS)
+    pid = os.fork()
+    if pid == 0:
+        try:
+            monkeypatch.setattr(CachedJournal, "_parse", lambda *a: os.kill(os.getpid(), signal.SIGTERM))
+            watcher.main(["tick", "--var", str(w.var)])
+        finally:
+            os._exit(0)
+    assert os.WIFSIGNALED(os.waitpid(pid, 0)[1])
+    w.advance(T0 + 720)
+    rep = next_process(w).tick(T0 + 720)
+    assert [p for p in rep.problems if str(T0 + 420) in p], rep.problems
 
 
 def test_a_tick_that_fails_or_is_skipped_is_not_a_killed_one(tmp_path, monkeypatch):

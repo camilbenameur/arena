@@ -360,6 +360,7 @@ class PerpWatcher:
         # the whole journal is read, and the book replayed from it, before the collector's lock is taken: under it,
         # only what is appended meanwhile is read (a collection that finds the lock busy is lost)
         self._events()
+        self._leave_out_the_retired()
         self.sim.states()
         with _try_lock(self.var / "collect.lock") as collector_idle:
             if not collector_idle:
@@ -375,6 +376,17 @@ class PerpWatcher:
         trend = self._deferred_trend  # without its veto, the council v4 calls no model
         if trend is not None and (not trend["veto_allowed"] or self._time_for_models("council v4", now_ts, rep)):
             self._trend_phase(**trend, rep=rep)
+
+    def _leave_out_the_retired(self) -> None:
+        """A retired model or council is never played again, even if its file still lists it (the journal decides).
+        Done here and not in `main`: reading the journal is the heaviest step, the tick's marker must be there."""
+        if self.llm is None:
+            return
+        retired = retired_portfolios(self._events())
+        llm = self.llm.without(retired)
+        if llm.councils is not None:
+            llm = dataclasses.replace(llm, councils=llm.councils.without(retired))
+        self.llm = llm
 
     def _time_for_models(self, what: str, now_ts: int, rep: TickReport) -> bool:
         """False when the unit could be killed during the calls. The next tick plays instead: the LLM round stays open
@@ -1765,10 +1777,9 @@ def main(argv: list[str] | None = None) -> int:
                 now_ts,
             )
         if llm is not None:
-            llm = llm.without(retired_portfolios(journal.events()))  # a retired model is never played again
             errors: list[str] = []
             try:  # a bad council config disables that council only; a bad league file, the councils only
-                councils = load_councils_league().without(retired_portfolios(journal.events()))
+                councils = load_councils_league()
                 llm = dataclasses.replace(llm, councils=councils)
                 errors = list(councils.errors)
             except CouncilConfigError as exc:

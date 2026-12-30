@@ -683,6 +683,16 @@ def test_the_bar_waits_for_the_next_tick_when_this_one_could_be_killed_during_th
     assert f"trend:bar:{T0}" in rep.rounds and not rep.problems
 
 
+def test_a_retired_council_is_left_out_of_the_tick_even_if_still_listed(tmp_path):
+    calls: list[str] = []
+    w = world(tmp_path, runner=stub_runner(calls=calls))
+    w.w.sim.open_portfolio(COUNCIL.portfolio, "council", T0)
+    gone = {"portfolio": COUNCIL.portfolio, "ts": T0, "reason": "archive", "note": ""}
+    w.w.sim.append_event("portfolio_retired", gone, T0)
+    rep = bar0(w)
+    assert calls == [] and not any(r.startswith("trend") for r in rep.rounds) and not rep.problems, rep
+
+
 def test_a_deadline_too_close_calls_no_model_and_the_engine_plays_alone(tmp_path):
     w = world(tmp_path)
     calls: list[str] = []
