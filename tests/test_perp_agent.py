@@ -848,6 +848,19 @@ def test_orders_are_private_to_their_portfolio(tmp_path):
     assert mine["pending_entry_orders"][0]["size_pct"] == "10"
 
 
+def test_history_gives_fills_in_decimal_units(tmp_path):
+    w = league(tmp_path)
+    round_for(w)
+    fill = next(e["payload"] for e in w.events("perp_fill") if e["payload"]["portfolio"] == LLM)
+    round_for(w, round_id=2, now=T0 + 150)
+    rd = [e["payload"] for e in w.events("round_data")][-1]
+    out, err = RoundTools(w.var / rd["path"], LLM, 4).call("history", {"n": 10})
+    row = next(h for h in out["history"] if "fill" in h)
+    assert not err and "price_uusd" not in row
+    assert Decimal(row["qty"]).scaleb(8) == fill["qty"]
+    assert Decimal(row["price_usd"]).scaleb(6) == fill["price_uusd"]
+
+
 def test_the_schema_requires_horizon_and_move_on_entry_orders_only():
     action = OUTPUT_SCHEMA["properties"]["actions"]["items"]["properties"]
     entry_schema = OUTPUT_SCHEMA["properties"]["entry_orders"]["items"]

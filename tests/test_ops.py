@@ -284,6 +284,25 @@ def test_systemd_units_and_install_script():
     assert "systemctl --user enable" not in script.split("cat <<MSG")[0]  # it does not enable anything itself
 
 
+def test_model_calls_of_the_command_line_run_without_auto_memory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """The CLI would otherwise add the auto memory of the repository to the prompt. A stub stands in for the CLI."""
+    env = Env(tmp_path)
+    env.clock.now = env.now_of(0)
+    cfg = env.paths.config
+    cfg.write_text(cfg.read_text().replace('decider_backend = "api"', 'decider_backend = "subscription"'))
+    seen, stub = tmp_path / "seen", tmp_path / "claude"
+    stub.write_text(
+        "#!/bin/sh\n"
+        f'[ "$1" = -p ] && echo "memory off: $CLAUDE_CODE_DISABLE_AUTO_MEMORY" >> "{seen}"\n'
+        """echo '{"is_error": true, "api_error_status": 400}'\n"""  # not retried
+    )
+    stub.chmod(0o755)
+    monkeypatch.setattr("arena.deciders.llm._claude_bin", lambda: str(stub))
+    monkeypatch.setenv("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "0")
+    run_cli(env, "cycle", "--no-site")
+    assert set(seen.read_text().splitlines()) == {"memory off: 1"}
+
+
 def test_cycle_timer_schedule_is_at_hh05_utc():
     """The cycle decided at HH:05 belongs to the HH:00 slot (start of the last closed bar + 4 h)."""
     for h in (0, 4, 8, 12, 16, 20):
