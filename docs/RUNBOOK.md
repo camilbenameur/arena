@@ -14,14 +14,14 @@ Everything is launched from the repository directory with `uv run arena <command
 3. Full stop: `systemctl --user disable --now arena-cycle.timer arena-watch.timer`. To restart: `arena unkill`, then `systemctl --user enable --now arena-cycle.timer arena-watch.timer`. (To stop only the watch: see "Watch and wake-ups".)
 
 ## Flattening everything
-`arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) stay invested: they are references, not decision-makers.
+`arena kill --now`, then `arena status` (positions = 0 for the LLMs and the random trader). The reference benchmarks (basket, 6040, E0065) are not flattened: they are references, not decision-makers. The maximum holding (7 days) still applies to them.
 
 ## Confirming presence (dormancy)
 `arena ack` at least once every 7 days: with no ack for 7 days, no more entries; after 9 days, the LLMs and the random trader are flattened. (With no ack at all, the count starts from the first launch.)
 
 ## Resuming a portfolio
-- **Frozen** (loss >= 5% in 24 h): it restarts on its own after 24 h. To force it: `arena resume <portfolio>`.
-- **Halted** (drawdown >= 20%, already flattened): understand why first (`arena status`, journal), then `arena resume llm:claude-haiku-5-5` (example). The equity peak restarts from the flat equity.
+- **Frozen** (loss >= 5% in 24 h): it restarts on its own after 24 h. `arena resume <portfolio>` lifts the freeze, but as long as the loss over 24 h is still 5% or more, the next cycle freezes it again for 24 h: resumed too early, it waits longer. Use it once that loss is back under 5%, or, for an `unknown_order` freeze, once the order is settled.
+- **Halted** (drawdown >= 20%, already flattened): understand why first (`arena status`, journal), then `arena resume llm:claude-haiku-5-5` (example). The equity peak restarts from the flat equity. Resumed less than 24 h after the fall, it is frozen for the loss over 24 h, as above.
 
 ## What to do on each alert (ntfy; always in the journal too)
 | code | level | action |

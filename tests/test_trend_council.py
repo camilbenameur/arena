@@ -711,3 +711,60 @@ def test_the_round_line_says_no_brake_when_the_council_decided_and_engine_alone_
     assert "the engine alone" not in res.decision["justification"]
     res = decide(tmp_path, decider(w, runner=stub_runner(fail=("president",)))[0])
     assert "the engine alone (the council did not decide)" in res.decision["justification"]
+
+
+@pytest.mark.parametrize("during", [None, "_kill_and_dormancy", "write_equity"])
+def test_a_resumed_council_plays_again_and_halts_only_on_a_new_fall(tmp_path, monkeypatch, during):
+    """`during`: the operator resumes while the next tick runs, just before this step of its controls (None:
+    between two ticks). The tick keeps the time of its start."""
+    from arena.perp import council as C
+
+    def halts():
+        return [e["ts"] - T0 for e in w.events("portfolio_halted") if e["payload"]["portfolio"] == NAME]
+
+    def fall_to(percent, ts):
+        w.w.sim.market_order(f"big-{ts}", NAME, "PF_XBTUSD", qty, quote, (1_100_000, 1_100_100), ts - 200, marks=PRICES)
+        w.w.sim.set_conditional(NAME, "PF_XBTUSD", "stop", 10_000_000_000, ts - 200)
+        w.advance(ts, dict(PRICES, PF_XBTUSD=PRICES["PF_XBTUSD"] * percent // 100))
+        w.w.tick(ts)
+
+    w = World(tmp_path, trend_days=0, llm=LEAGUE)
+    w.w.trend_runner = stub_runner()
+    w.w.sim.open_portfolio(NAME, "council", T0 + 100)
+    w.w.tick(T0 + 120)
+    quote = (PRICES["PF_XBTUSD"], PRICES["PF_XBTUSD"] + 1_000_000)
+    qty = 3_000_000
+    fall_to(65, T0 + 420)  # about -67 % of the equity: over the 60 % halt
+    assert halts() == [420]
+
+    def resume(ts):
+        with monkeypatch.context() as m:
+            m.setattr(C.time, "time", lambda: ts)
+            assert C.main(["resume", "--portfolio", NAME, "--var", str(w.var)]) == 0
+
+    w.advance(T0 + 720, dict(PRICES))
+    if during is None:
+        resume(T0 + 500)
+        w.w.tick(T0 + 720)
+    else:
+        owner = w.w.sim if during == "write_equity" else w.w
+        step = getattr(owner, during)
+
+        def resumed_first(*args, **kw):
+            if not w.events("portfolio_resumed"):
+                resume(T0 + 722)
+            return step(*args, **kw)
+
+        with monkeypatch.context() as m:
+            m.setattr(owner, during, resumed_first)
+            w.w.tick(T0 + 720)
+        assert w.events("portfolio_resumed")
+    assert halts() == [420]  # not halted again by the same fall
+    entry = PerpIntent(intent_id="i", portfolio=NAME, ts=T0 + 720, instrument="PF_ETHUSD", action="open_long",
+                       size_bp=5_000, stop_bp=500, horizon_h=168, expected_move_bp=247)  # fmt: skip
+    run_intents(w.w.sim, NAME, [entry], market_view(w.store, SYMBOLS, T0 + 720), SPECS, COUNCIL.policy, T0 + 720, False)
+    verdict = w.events("perp_verdict")[-1]["payload"]
+    assert verdict["approved"] is True, verdict
+    qty = 1_000_000
+    fall_to(65, T0 + 1020)  # a new fall of more than 60 %, from the equity of the resume
+    assert halts() == [420, 1020]

@@ -3,6 +3,7 @@ their journal, their place in the round dossier and the snapshot, and the call-b
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import json
 from pathlib import Path
@@ -116,6 +117,7 @@ class FakeKraken:
     def __init__(self):
         self.open = [incident()]
         self.full = [incident(status="resolved", resolved_at="2026-11-15T11:00:00.000Z")]
+        self.maintenances: list[dict] = []
         self.contracts = {"result": "success", "instrumentStatus": []}
         self.urls: list[str] = []
 
@@ -126,7 +128,7 @@ class FakeKraken:
         if url.endswith("incidents.json"):
             return {"incidents": self.full}
         if "scheduled-maintenances" in url:
-            return {"scheduled_maintenances": []}
+            return {"scheduled_maintenances": self.maintenances}
         return self.contracts
 
 
@@ -143,6 +145,163 @@ def test_the_collector_writes_each_version_once_and_finds_the_final_status(tmp_p
     raws = list((tmp_path / "raw").rglob("*.json"))
     assert all(r.stem == items[0]["raw_sha256"] or len(r.stem) == 64 for r in raws)
     assert len(raws) < 3 * 4  # content-addressed: unchanged payloads are stored once
+
+
+def versions(root) -> list[tuple[str, str, bool]]:
+    return [(i["status"], i["title"], i["wake"]) for i in N.read_items(root, T0 - 1, T0 + 86_400)]
+
+
+FUTURES = "Futures Trading Engine degraded"
+
+
+def test_a_final_status_the_full_list_gives_late_is_still_written(tmp_path):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.open, k.full = [], [incident()]  # gone from the open list, but the full list still serves the old copy
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)["news_items"] == 0
+    k.full = [incident(status="resolved")]
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 600, INSTS)["news_items"] == 1
+    assert versions(tmp_path) == [("investigating", FUTURES, True), ("resolved", FUTURES, True)]
+    k.urls.clear()
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 900, INSTS)["news_items"] == 0
+    assert not any(u.endswith("/incidents.json") for u in k.urls)  # final: not looked up any more
+
+
+def test_an_incident_moved_to_another_component_is_closed(tmp_path):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.open, k.full = [incident(group="spotgroup1")], [incident()]  # moved, and the full list is late
+    N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)
+    k.full = k.open
+    N.collect_news(CFG, k, tmp_path, st, T0 + 600, INSTS)
+    N.collect_news(CFG, k, tmp_path, st, T0 + 900, INSTS)
+    assert versions(tmp_path) == [("investigating", FUTURES, True), ("unlisted", FUTURES, False)]
+
+
+def test_the_lookup_of_a_final_status_is_bounded(tmp_path):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.open, k.full = [], [incident()]  # the full list never closes it
+    for n in range(1, N.CLOSE_TRIES + 3):
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+    assert versions(tmp_path) == [("investigating", FUTURES, True), ("unlisted", FUTURES, False)]
+    assert sum(u.endswith("/incidents.json") for u in k.urls) == N.CLOSE_TRIES
+
+
+@pytest.mark.parametrize("full", [[], [incident(status="resolved")]])
+def test_an_announcement_forgotten_while_open_is_closed_without_calling_anyone(tmp_path, full):
+    k, st = FakeKraken(), {}
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    st["news_open"] = {}  # what a single, too early lookup left: an open item nobody looks up
+    k.open, k.full = [], full
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)["news_items"] == 1
+    assert N.collect_news(CFG, k, tmp_path, st, T0 + 600, INSTS)["news_items"] == 0
+    assert versions(tmp_path)[1:] == [("resolved" if full else "unlisted", FUTURES, False)]
+
+
+def test_a_withdrawn_maintenance_keeps_its_title_but_not_its_dates(tmp_path):
+    from arena.site.perp import _announcements
+
+    k, st = FakeKraken(), {}
+    k.open = []
+    far = {"scheduled_for": "2027-03-01T14:00:00.000Z", "scheduled_until": "2027-03-01T15:00:00.000Z"}
+    k.maintenances = [incident(status="scheduled", **far)]
+    N.collect_news(CFG, k, tmp_path, st, T0, INSTS)
+    k.maintenances = []
+    N.collect_news(CFG, k, tmp_path, st, T0 + 300, INSTS)
+    planned, closed = N.read_items(tmp_path, T0, T0 + 300)
+    assert planned["ends_ts"] > T0 + 90 * 86_400
+    assert (closed["status"], closed["title"]) == ("unlisted", FUTURES)
+    assert closed["starts_ts"] is None and closed["ends_ts"] is None
+    journal = [{"type": "news_item", "ts": i["fetched_ts"], "payload": i} for i in (planned, closed)]
+    assert len(_announcements(journal, T0 + 86_400)) == 1
+    assert _announcements(journal, T0 + 30 * 86_400) == []  # not shown until its former end date
+
+
+def test_a_contract_abnormal_again_is_told_again(tmp_path):
+    k, st = FakeKraken(), {}
+    k.open = []
+    keys = []
+    for n, hot in enumerate((True, True, False, True, False)):
+        row = {"tradeable": "PF_XBTUSD", "experiencingDislocation": hot, "priceDislocationDirection": "X"}
+        k.contracts = {"result": "success", "instrumentStatus": [row]}
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+        items = N.read_items(tmp_path, T0, T0 + 300 * n)
+        keys.append(items[-1]["key"])
+        journal = [{"type": "news_item", "ts": i["fetched_ts"], "payload": i} for i in items]
+        [shown] = N.announcements(journal, CFG, T0 + 300 * n)
+        assert shown["status"] == ("abnormal" if hot else "normal")
+    hot, normal = (
+        "kraken_instruments:PF_XBTUSD:abnormal:dislocation:x",
+        "kraken_instruments:PF_XBTUSD:normal:normal",
+    )
+    assert keys == [hot, hot, normal, f"{hot}@{T0 + 900}", f"{normal}@{T0 + 1200}"]  # each one is journaled
+
+
+def test_a_reopened_incident_is_told_again_but_an_old_copy_is_not(tmp_path):
+    k, st = FakeKraken(), {}
+
+    def collect(n: int, status: str, minute: int, listed: bool = True) -> list[str]:
+        rec = incident(status=status, updated_at=f"2026-11-15T10:{minute:02}:00.000Z")
+        k.open, k.full = [rec] if listed else [], [rec]
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+        return [i["status"] for i in N.read_items(tmp_path, T0, T0 + 300 * n)]
+
+    assert collect(0, "investigating", 5) == ["investigating"]
+    assert collect(1, "identified", 10) == ["investigating", "identified"]
+    assert collect(2, "investigating", 6) == ["investigating", "identified"]  # an old copy
+    assert collect(3, "resolved", 15, listed=False)[2:] == ["resolved"]
+    assert collect(4, "identified", 20)[3:] == ["identified"]  # reopened
+    assert collect(5, "resolved", 15, listed=False)[4:] == []  # the full list still has the first resolution
+    assert collect(6, "resolved", 30, listed=False)[4:] == ["resolved"]
+    assert len({i["key"] for i in N.read_items(tmp_path, T0, T0 + 1800)}) == 5
+    assert collect(7, "resolved", 30, listed=False)[5:] == []
+
+
+def test_an_old_copy_is_not_a_new_version_even_with_a_status_never_written(tmp_path):
+    k, st = FakeKraken(), {}
+
+    def collect(n: int, open_: list, full: list) -> list[tuple[str, bool]]:
+        k.open, k.full = open_, full
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+        return [(i["status"], i["wake"]) for i in N.read_items(tmp_path, T0 + 300 * n, T0 + 300 * n)]
+
+    def at(minute: int, status: str, **kw):
+        return incident(status=status, updated_at=f"2026-11-15T10:{minute:02}:00.000Z", **kw)
+
+    assert collect(0, [at(3, "identified")], []) == [("identified", True)]
+    assert collect(1, [], [at(1, "investigating")]) == []  # the full list is late, on a status never written
+    assert collect(2, [], [at(8, "resolved")]) == [("resolved", True)]
+    assert collect(3, [at(5, "monitoring")], []) == []  # does not reopen the incident
+    assert collect(4, [at(12, "monitoring")], []) == [("monitoring", True)]
+    # moved to a component that does not concern the league, while the open list serves former copies in turn
+    moved = at(20, "monitoring", group="spotgroup1")
+    assert collect(5, [moved], [moved]) == [("unlisted", False)]
+    copies = [at(12, "monitoring"), moved, at(15, "identified"), moved, at(12, "monitoring")]
+    for n, served in enumerate(copies):
+        assert collect(6 + n, [served], [moved]) == []
+    assert collect(11, [at(25, "monitoring")], []) == [("monitoring", True)]  # back for good
+
+
+def test_a_collection_killed_before_its_state_is_saved_is_not_forgotten(tmp_path):
+    k, st = FakeKraken(), {}
+
+    def collect(n: int, status: str, minute: int, listed: bool, hot: bool) -> None:
+        k.full = [incident(status=status, updated_at=f"2026-11-15T10:{minute:02}:00.000Z")]
+        k.open = k.full if listed else []
+        row = {"tradeable": "PF_XBTUSD", "experiencingDislocation": hot, "priceDislocationDirection": "X"}
+        k.contracts = {"result": "success", "instrumentStatus": [row]}
+        N.collect_news(CFG, k, tmp_path, st, T0 + 300 * n, INSTS)
+
+    collect(0, "identified", 5, listed=True, hot=False)
+    collect(1, "resolved", 10, listed=False, hot=False)
+    saved = copy.deepcopy(st)
+    collect(2, "identified", 15, listed=True, hot=True)  # written, then the collector is killed
+    st = saved
+    collect(3, "resolved", 20, listed=False, hot=False)
+    items = N.read_items(tmp_path, T0, T0 + 900)
+    assert [i["status"] for i in items if i["kind"] == "incident"] == ["identified", "resolved"] * 2
+    assert [i["status"] for i in items if i["kind"] == "contract_state"] == ["abnormal", "normal"]
 
 
 def test_a_source_error_writes_nothing(tmp_path):

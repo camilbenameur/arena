@@ -151,7 +151,7 @@ KINDS = {
 STATUSES = {
     "investigating": "investigating", "identified": "cause identified", "monitoring": "monitoring", "resolved": "resolved",
     "postmortem": "analysis complete", "scheduled": "scheduled", "in_progress": "in progress", "verifying": "verifying",
-    "completed": "completed", "abnormal": "abnormal", "normal": "normal", "unlisted": "delisted",
+    "completed": "completed", "abnormal": "abnormal", "normal": "normal", "unlisted": "no longer announced",
 }  # fmt: skip
 CLOSED = {"resolved", "postmortem", "completed", "normal", "unlisted"}
 

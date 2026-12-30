@@ -65,9 +65,9 @@ NAMES = {
     "benchmark:random": "Benchmark random",
 }
 DESCRIPTIONS = {
-    "benchmark:basket": "1/6 of the portfolio in each of the 6 cryptos at the first cycle, then held: the market.",
-    "benchmark:6040": "60% in bitcoin, 40% in euros, rebalanced at the start of each month.",
-    "benchmark:e0065": "Fixed rule based on buying pressure (share of buys made at the market price), parameters L = 20, k = 3, H = 10.",
+    "benchmark:basket": "1/6 of the portfolio in each of the 6 cryptos at the first cycle, sold after 7 days (the maximum holding of every portfolio), then in cash.",
+    "benchmark:6040": "60% in bitcoin, 40% in euros at the first cycle, then at the start of each month. The bitcoin is sold after 7 days (the maximum holding of every portfolio), and the portfolio stays in cash until the next month.",
+    "benchmark:e0065": "Fixed rule based on buying pressure (share of buys made at the market price), parameters L = 20, k = 3, H = 10. Its positions are sold after 7 days (the maximum holding of every portfolio).",
     "benchmark:random": "Draws 0 to 2 random actions per cycle, with exactly the same risk rules as the models.",
 }
 

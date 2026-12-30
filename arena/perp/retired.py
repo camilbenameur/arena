@@ -1,11 +1,11 @@
 """Retiring a portfolio that plays: a council (its journal then stays as data) or a
 solo model of the LLM league (it is archived).
 
-`python -m arena.perp.retire --portfolio llm-perp:<model>` (or `council-perp:<name>`, `benchmark-perp:trend-engine*`,
+`python -m arena.perp.retired --portfolio llm-perp:<model>` (or `council-perp:<name>`, `benchmark-perp:trend-engine*`,
 `robot-perp:hunter`, `benchmark-perp:hunter-5min`; the council command
-`python -m arena.perp.council retire` is the same thing).
+`python -m arena.perp.council retired` is the same thing).
 
-`retire_portfolio` takes the watcher's lock (no round is running, none starts), flattens the portfolio at market
+`retired_portfolio` takes the watcher's lock (no round is running, none starts), flattens the portfolio at market
 on a fresh market view (reason `retired`), ends its pending agent alerts and entry orders, then journals
 `portfolio_retired`. From then on the ledger refuses any entry, the watcher neither values nor calls it, and the
 site draws its curve dotted, stopping at that event. Idempotent: a retired portfolio is left alone. Fails closed:
@@ -141,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from arena.perp.config import default_var
 
-    ap = argparse.ArgumentParser(prog="python -m arena.perp.retire")
+    ap = argparse.ArgumentParser(prog="python -m arena.perp.retired")
     ap.add_argument("--portfolio", required=True, help="llm-perp:<model> or council-perp:<name>")
     ap.add_argument("--var", type=Path, default=None)
     ap.add_argument("--reason", default="manual", help="why (journaled)")

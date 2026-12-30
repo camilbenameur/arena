@@ -37,7 +37,7 @@ SOURCE_STATUS = "kraken_status"
 SOURCE_INSTRUMENTS = "kraken_instruments"
 CALENDAR_KINDS = ("fomc", "fomc_minutes", "cpi", "nfp", "ppi", "pce", "gdp")
 TITLE_MAX = 120
-RECENT_KEYS = 500  # the collector remembers this many item keys, so an unchanged item is written once
+CLOSE_TRIES = 12  # collections (one hour) that look up the final status of a gone announcement
 # the league's contracts and the asset names a delisting notice may use for them
 TICKERS = {
     "PF_XBTUSD": ("BTC", "XBT", "Bitcoin"),
@@ -323,7 +323,8 @@ def contract_items(
 
 
 def item_key(item: Mapping[str, Any]) -> str:
-    """An item is written (and journaled) once per status: a new status is a new version."""
+    """An unchanged item is written (and journaled) once: a new status is a new version. When a former status
+    comes back, `collect_news` adds `@<its time>` to this key."""
     return f"{item['source']}:{item['id']}:{item['status']}:{item.get('state', '')}"
 
 
@@ -344,6 +345,35 @@ def _month(ts: int) -> str:
     return datetime.fromtimestamp(ts, UTC).strftime("%Y-%m")
 
 
+def _written(root: Path) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """The versions written of each announcement (source, id), oldest first. They tell what is new, not the
+    collector's state: that one is saved at the end of the collection, and a collection killed before loses it."""
+    out: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for p in sorted((root / "items").glob("*.jsonl")):
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                it = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(it, dict):
+                out.setdefault((it["source"], it["id"]), []).append(it)
+    return out
+
+
+def _is_new(item: Mapping[str, Any], versions: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether an item is a new version of an announcement, given those already written. The status page sometimes
+    serves an old copy of an announcement: a copy older than the versions written is not a new one, nor is a
+    former status without a later update. `unlisted` is not a copy: the collector closes the announcement itself."""
+    if not versions:
+        return True
+    if item_key(item) == item_key(versions[-1]):
+        return False
+    if item["source"] != SOURCE_STATUS or item["status"] == "unlisted":
+        return True
+    updated, known = item["updated_ts"] or 0, max(v["updated_ts"] or 0 for v in versions)
+    return updated > known or (updated == known and all(v["status"] != item["status"] for v in versions))
+
+
 def collect_news(
     cfg: NewsConfig,
     get_json: Callable[[str], Any],
@@ -352,10 +382,11 @@ def collect_news(
     now_ts: int,
     instruments: Sequence[str],
 ) -> dict[str, int]:
-    """One collection: fetches, archives each raw payload under its sha256 (`root/raw/<2>/<sha>.json`), and appends the NEW items (a key not
-    written recently) to `root/items/<YYYY-MM>.jsonl`. `state` (the collector's) keeps the open announcements, the
-    contracts' states and the recent keys. An announcement that leaves the open lists is looked up in the full
-    lists, for its final status. Raises on a source error (the collector records it; nothing is written)."""
+    """One collection: fetches, archives each raw payload under its sha256 (`root/raw/<2>/<sha>.json`), and appends the NEW items (a status
+    other than the last one written) to `root/items/<YYYY-MM>.jsonl`. `state` (the collector's) keeps the open
+    announcements. An announcement that leaves the open lists is looked up in the full lists until its final
+    status is there (they can be late), then closed as `unlisted` after `CLOSE_TRIES` collections. Raises on a
+    source error (the collector records it; nothing is written)."""
     shas: dict[str, str] = {}
 
     def fetch(name: str, url: str) -> Any:
@@ -400,8 +431,17 @@ def collect_news(
                 ]
                 items.append(it)
                 now_open[it["id"]] = kind
+    written = _written(root)
+    last = {i: versions[-1] for (source, i), versions in written.items() if source == SOURCE_STATUS}
+    closed = {i: v["status"] in CLOSED for i, v in last.items()}
     previous_open: dict[str, str] = dict(state.get("news_open") or {})
-    gone = {i: k for i, k in previous_open.items() if i not in now_open}
+    # still open for the models, but in no list any more: forgotten when the lookup was not repeated, or when a
+    # collection was killed before its state was saved
+    lost = [i for i, c in closed.items() if not c and i not in previous_open and i not in now_open]
+    for gid in lost:
+        previous_open[gid] = "incident" if last[gid]["kind"] == "incident" else "maintenance"
+    gone = {i: k for i, k in previous_open.items() if i not in now_open and not closed.get(i)}
+    tries: dict[str, int] = {}
     if gone:  # their final status, from the full lists (rare: one fetch per list concerned)
         full = {}
         if "incident" in gone.values():
@@ -423,28 +463,41 @@ def collect_news(
                 if rec
                 else None
             )
+            # the full list is late (still open there, or an older copy): ask again next time
+            if it is not None and (
+                it["status"] not in CLOSED or not _is_new(it, written.get((SOURCE_STATUS, gid), []))
+            ):
+                tries[gid] = (state.get("news_tries") or {}).get(gid, 0) + 1
+                if tries[gid] >= CLOSE_TRIES:
+                    del tries[gid]
+                    it = None
             if it is None:
                 it = {
-                    "source": SOURCE_STATUS, "id": gid, "kind": kind, "title": "", "status": "unlisted",
-                    "impact": "none", "published_ts": None, "updated_ts": None, "starts_ts": None,
-                    "ends_ts": None, "instruments": [], "url": "", "wake": False,
+                    "source": SOURCE_STATUS, "id": gid, "kind": kind, "title": "", "published_ts": None,
+                    "updated_ts": None, "instruments": [], "url": "",
+                    **last.get(gid, {}), "status": "unlisted", "impact": "none", "wake": False,
+                    **({"updated_ts": _ts(rec.get("updated_at"))} if rec else {}),  # older copies are not news
+                    "starts_ts": None, "ends_ts": None,  # its dates no longer announce anything
                 }  # fmt: skip
+            if gid in lost:
+                it["wake"] = False  # closed long ago: nothing to react to
             it["raw_sha256"] = shas.get("incidents" if kind == "incident" else "maintenances", "")
             items.append(it)
-    c_items, c_states = contract_items(contracts, instruments, state.get("news_contracts") or {})
+    states = {i: vs[-1]["state"] for (source, i), vs in written.items() if source == SOURCE_INSTRUMENTS}
+    c_items, _ = contract_items(contracts, instruments, states)
     for it in c_items:
         it["raw_sha256"] = shas["instruments-status"]
     items += c_items
-    recent: list[str] = list(state.get("news_keys") or [])
-    seen = set(recent)
     new = []
     for it in items:
-        k = item_key(it)
-        if k in seen:
+        versions = written.setdefault((it["source"], it["id"]), [])
+        if not _is_new(it, versions):
             continue
-        seen.add(k)
-        recent.append(k)
-        new.append({**it, "key": k, "fetched_ts": now_ts})
+        key = item_key(it)
+        if any(item_key(v) == key for v in versions):  # a former status is back
+            key = f"{key}@{now_ts}"
+        versions.append({**it, "key": key, "fetched_ts": now_ts})
+        new.append(versions[-1])
     if new:
         p = root / "items" / f"{_month(now_ts)}.jsonl"
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -453,9 +506,9 @@ def collect_news(
                 f.write(json.dumps(it, sort_keys=True, ensure_ascii=False) + "\n")
             f.flush()
             os.fsync(f.fileno())
-    state["news_open"] = now_open  # {id: the list it was read from}
-    state["news_contracts"] = c_states
-    state["news_keys"] = recent[-RECENT_KEYS:]
+    # {id: the list it was read from}: the open announcements, and those still waiting for their final status
+    state["news_open"] = now_open | {i: gone[i] for i in tries}
+    state["news_tries"] = tries
     return {"news_items": len(new), "news_open": len(now_open)}
 
 

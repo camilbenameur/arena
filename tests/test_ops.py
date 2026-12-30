@@ -194,7 +194,9 @@ def test_cli_kill_unkill_ack_resume_status_verify(tmp_path: Path, capsys: pytest
     assert run_cli(env, "ack") == 0 and dormancy.ack_ts(env.paths) == env.clock.now
 
     assert run_cli(env, "resume", "unknown") == 2
+    capsys.readouterr()
     assert run_cli(env, "resume", HAIKU) == 0
+    assert "freezes it again for 24 h" in capsys.readouterr().out  # a resume does not end a loss freeze
     assert Journal(env.paths.journal).events()[-1]["type"] == "portfolio_resumed"
 
     capsys.readouterr()
