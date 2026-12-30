@@ -82,13 +82,14 @@ def test_the_four_models_play_the_rendezvous_together(tmp_path):
     assert len(calls) == 4
 
 
-def test_no_model_is_called_when_the_tick_could_be_killed_during_the_call(tmp_path, monkeypatch):
+@pytest.mark.parametrize("elapsed", [650, 540])  # 250 s left, then 360 s: the calls fit, not what comes before them
+def test_no_model_is_called_when_the_tick_could_be_killed_during_the_call(tmp_path, monkeypatch, elapsed):
     from arena.perp import watcher as W
 
     calls: list[str] = []
     w = World(tmp_path, llm=LEAGUE, factory=factory(tmp_path, calls))
     with monkeypatch.context() as late:
-        late.setattr(W.time, "time", lambda: T0 + 120 + 650)  # 250 s left of the 900 s
+        late.setattr(W.time, "time", lambda: T0 + 120 + elapsed)  # of the 900 s of the unit
         rep = w.w.tick(T0 + 120)
     assert calls == [] and any("models not called" in p for p in rep.problems), rep.problems
     assert [e["payload"]["code"] for e in w.events("alert")] == ["perp_tick_too_slow"]
@@ -107,7 +108,8 @@ def test_the_time_kept_for_the_models_covers_the_unit_and_the_longest_calls():
     unit = Path("ops/systemd/arena-perp-watcher.service").read_text()
     assert f"TimeoutStartSec={W.UNIT_TIMEOUT_S}\n" in unit
     councils = [c.member_timeout_s + c.president_timeout_s for c in load_councils_league().councils]
-    assert max([CONFIG.timeout_s, *councils]) < W.MODELS_MIN_LEFT_S
+    # 180 s besides the longest calls: the snapshots are prepared after the check, and the orders follow the calls
+    assert max([CONFIG.timeout_s, *councils]) + 180 <= W.MODELS_MIN_LEFT_S
 
 
 def test_wakeups_are_rendezvous_only_until_enabled(tmp_path):

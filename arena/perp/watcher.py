@@ -96,8 +96,9 @@ from arena.perp.types import InstrumentSpec
 TICK_S = 300
 UNIT_TIMEOUT_S = 900  # TimeoutStartSec of ops/systemd/arena-perp-watcher.service: the tick is killed there
 # Less left than this: no model is called (a kill would lose the decisions paid for). The longest calls take 240 s
-# (a model of the league, or the members then the President of the council v4), then the orders are executed.
-MODELS_MIN_LEFT_S = 300
+# (a model of the league, or the members then the President of the council v4). The rest is for what the check cannot
+# cover: the snapshots are prepared after it, slower on a loaded host, then the decisions are journaled and executed.
+MODELS_MIN_LEFT_S = 420
 ROUND_S = 4 * HOUR_S
 # The scheduled rounds fall at 02:00, 06:00, ..., 22:00 UTC: two hours away from the spot cycles (HH:05 every 4 h
 # from 00:05), so the two leagues' model calls never run at the same time.
