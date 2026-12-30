@@ -54,15 +54,18 @@ SPECS = specs()
 class World:
     """A synthetic collector store plus a watcher on a temporary league directory."""
 
-    def __init__(self, tmp: Path, *, trend_days: int = 22, llm=None, factory=None, offset: int = 0) -> None:
+    def __init__(
+        self, tmp: Path, *, trend_days: int = 22, llm=None, factory=None, offset: int = 0, trend: int = 1
+    ) -> None:
         self.var = tmp / "var-perp"
         self.spot = Paths(var=tmp / "spot-var", user_kill=tmp / "USER_KILL")
         self.store = PerpDataStore(data_root(self.var))
         self.prices = dict(PRICES)
-        for d in range(trend_days, 0, -1):  # one daily close per day, rising: the trend benchmark goes long
+        # one daily close per day, rising (`trend` = 1: the trend benchmark goes long) or falling (-1: short)
+        for d in range(trend_days, 0, -1):
             end = (T0 // 86_400 - d + 1) * 86_400
             for s, p in PRICES.items():
-                px = p * (100 - d) // 100
+                px = p * (100 - trend * d) // 100
                 self.candle(s, end - 60, px)
         self.minutes(T0 - 7200, T0)
         self.snapshot(T0)
@@ -371,8 +374,9 @@ def test_interrupted_round_is_resumed(tmp_path, monkeypatch):
     assert w.events("perp_round_done")
 
 
-def test_a_trend_position_cut_before_its_stop_gets_it_back(tmp_path, monkeypatch):
-    w = World(tmp_path)
+@pytest.mark.parametrize("side", [1, -1], ids=["long", "short"])
+def test_a_trend_position_cut_before_its_stop_gets_it_back(tmp_path, monkeypatch, side):
+    w = World(tmp_path, trend=side)
     real, calls = w.w.sim.set_conditional, []
 
     def cut(*a, **k):
@@ -387,12 +391,14 @@ def test_a_trend_position_cut_before_its_stop_gets_it_back(tmp_path, monkeypatch
     monkeypatch.setattr(w.w.sim, "set_conditional", real)
     before = replay(w.events())[B.TREND].positions
     [unprotected] = [s for s, p in before.items() if p.stop_uusd is None]
+    assert before[unprotected].qty * side > 0
     w.advance(T0 + 420)
     w.w.tick(T0 + 420)
     held = replay(w.events())[B.TREND].positions
     assert set(held) == set(SYMBOLS) and all(p.stop_uusd is not None for p in held.values())
     pos, tick = held[unprotected], SPECS[unprotected].tick_uusd
-    assert pos.stop_uusd % tick == 0 and 0 <= pos.entry_uusd * 9 // 10 - pos.stop_uusd < tick
+    away = (pos.entry_uusd - pos.stop_uusd) * side  # below the entry of a long, above that of a short
+    assert pos.stop_uusd % tick == 0 and 0 <= away - pos.entry_uusd // 10 <= tick
 
 
 def test_reference_orders_are_stamped_now_after_minute_fills(tmp_path):
