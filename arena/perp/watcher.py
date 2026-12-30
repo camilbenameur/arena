@@ -4,8 +4,8 @@ Run every 5 minutes by `arena-perp-watcher.timer`, after the collector. One tick
 
 1. locks: its own, and the collector's (a collection in progress defers the tick); tick id = now // 300 * 300,
    done once (`perp_tick`). A tick killed before its end (time limit of the unit, reboot) leaves its marker
-   `watcher.running` behind: the next one reports it and raises an alert. No model is called less than
-   `MODELS_MIN_LEFT_S` before that time limit;
+   `watcher.running` behind: the next one reports it and raises an alert. No model phase starts with less than
+   `MODELS_MIN_LEFT_S` left before that time limit (checked before the phase, not before each of its calls);
 2. the benchmark portfolios are opened at the first tick; the LLM portfolios (config/perp-llm.toml) at their
    first round, all four at the same scheduled round;
 3. closed minutes are processed IN ORDER, as far as the collector has stored them: margin close-out, stops,
