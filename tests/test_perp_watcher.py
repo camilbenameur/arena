@@ -452,8 +452,8 @@ def test_a_killed_tick_is_reported_by_the_next_one(tmp_path):
     w.advance(T0 + 720)
     rep = next_process(w).tick(T0 + 720)
     [alert] = [e["payload"] for e in w.events("alert")]
-    assert alert["code"] == "perp_tick_killed" and str(T0 + 420) in alert["message"]
-    assert [p for p in rep.problems if str(T0 + 420) in p]
+    assert alert["code"] == "perp_tick_killed" and "started at 2026-11-12 16:07 UTC" in alert["message"]  # T0 + 420
+    assert [p for p in rep.problems if "2026-11-12 16:07 UTC" in p]
     w.advance(T0 + 1020)
     rep = next_process(w).tick(T0 + 1020)  # it ended normally: nothing more to say
     assert not rep.problems and len(w.events("alert")) == 1
@@ -479,7 +479,16 @@ def test_a_tick_killed_while_the_journal_is_read_is_reported(tmp_path, monkeypat
     assert os.WIFSIGNALED(os.waitpid(pid, 0)[1])
     w.advance(T0 + 720)
     rep = next_process(w).tick(T0 + 720)
-    assert [p for p in rep.problems if str(T0 + 420) in p], rep.problems
+    assert [p for p in rep.problems if "2026-11-12 16:07 UTC" in p], rep.problems
+
+
+def test_a_marker_cut_before_its_time_was_written_still_reports_the_tick(tmp_path):
+    w = World(tmp_path)
+    w.w.tick(T0 + 120)
+    (w.var / "watcher.running").write_text("", encoding="utf-8")  # a power cut in the middle of the write
+    w.advance(T0 + 420)
+    rep = next_process(w).tick(T0 + 420)
+    assert [p for p in rep.problems if "started at ? was killed" in p], rep.problems
 
 
 def test_a_tick_that_fails_or_is_skipped_is_not_a_killed_one(tmp_path, monkeypatch):

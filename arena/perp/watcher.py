@@ -353,7 +353,9 @@ class PerpWatcher:
             started = running.read_text(encoding="utf-8")
         except FileNotFoundError:
             return
-        message = f"the tick started at {started or '?'} was killed before its end (time limit, memory or reboot)"
+        # an empty marker: the machine stopped while it was being written
+        at = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(int(started))) if started.isdigit() else "?"
+        message = f"the tick started at {at} was killed before its end (time limit, memory or reboot)"
         rep.problems.append(message)
         self._alert_rearmed(self._events(), "action", "perp_tick_killed", f"perp league: {message}", now_ts)
 
