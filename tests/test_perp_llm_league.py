@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from arena.ops import dormancy
 from arena.perp.agent import AgentDecider
 from arena.perp.ledger import replay
 from arena.perp.llm_league import LlmConfigError, load_llm_league
@@ -127,6 +128,21 @@ def test_budget_and_halt_skip_the_call(tmp_path):
     play(w, T0 + 4 * 3600, "rendezvous", None, T0 + 4 * 3600 + 60)
     skipped = [e["payload"] for e in w.events() if e["type"] == "perp_llm_skipped"]
     assert len(calls) == 4 and {s["reason"] for s in skipped} == {"daily_budget"} and len(skipped) == 4
+
+
+@pytest.mark.parametrize(("absent_s", "blocked"), [(7 * 86_400 - 1, False), (7 * 86_400, True)])
+def test_the_models_open_nothing_once_the_operator_is_absent_for_7_days(tmp_path, absent_s, blocked):
+    entry = {"instrument": "PF_XBTUSD", "action": "open_long", "size_pct": 20, "stop_pct": 3, "take_profit_pct": 6,
+             "horizon_h": 48, "expected_move_pct": 6, "confidence_pct": 55, "invalidation": "x"}  # fmt: skip
+    insist = {"*": {"actions": [entry]}}  # they ask for the entry even when `simulate_order` refuses it
+    w = World(tmp_path, llm=LEAGUE, factory=factory(tmp_path, [], extra=insist))
+    dormancy.write_ack(w.spot, T0 + 120 - absent_s)
+    w.w.tick(T0 + 120)
+    verdicts = [e["payload"] for e in w.events("perp_verdict")]
+    assert {v["portfolio"] for v in verdicts} == set(NAMES)
+    assert all(("KILL_SWITCH" in v["reasons"]) is blocked for v in verdicts)
+    books = replay(w.events())
+    assert all(bool(books[n].positions) is not blocked for n in NAMES)
 
 
 def test_a_failing_finish_still_journals_every_cost(tmp_path, monkeypatch):
